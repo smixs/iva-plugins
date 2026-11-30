@@ -68,8 +68,8 @@
       "repository": "https://github.com/Entset/iva-voice-reply",
       "added": "2026-11-22",
       "summary": {
-        "en": "Iva answers with voice messages in Telegram. A speak button appears under long answers, and you can ask her to read any text aloud. Two engines to choose from at install: paid OpenRouter voices or the free local Silero.",
-        "ru": "Ива отвечает голосовыми сообщениями в Telegram. Под длинными ответами появляется кнопка озвучки, и любой текст можно попросить озвучить. Два движка на выбор при установке: платные голоса OpenRouter или бесплатный локальный Silero."
+        "en": "Iva answers with voice messages in Telegram. A speak button appears under long answers, and you can ask her to read any text aloud. Two engines to choose from at install: paid OpenRouter voices or the free local Silero. For now the free engine works only on the author's server: the path to its model is hard-coded.",
+        "ru": "Ива отвечает голосовыми сообщениями в Telegram. Под длинными ответами появляется кнопка озвучки, и любой текст можно попросить озвучить. Два движка на выбор при установке: платные голоса OpenRouter или бесплатный локальный Silero. Бесплатный движок пока работает только на сервере автора: в код вшит путь к его модели."
       },
       "runs": {
         "en": "Code inside the agent's process: three tools and two hooks. It starts ffmpeg, and for the free engine a Python script with the Silero model that you install yourself. It reads the bot token to send voice messages.",
