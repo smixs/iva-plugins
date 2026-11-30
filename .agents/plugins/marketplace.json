@@ -49,9 +49,9 @@
       "source": {
         "source": "url",
         "url": "https://github.com/igor1309/digest-bookmarks",
-        "sha": "c608afa7d08124c9753cbfc170a01394698d9736"
+        "sha": "0510e3677cf8f42d1f51bbb3ab8333df2f8e7287"
       },
-      "description": "Per-source cursors for recurring digests: reports staged durably, cursors advanced only after delivery is verified."
+      "description": "Per-source cursors for recurring digests bound to one chat: reports saved first, cursors advanced after delivery is confirmed."
     }
   ]
 }
