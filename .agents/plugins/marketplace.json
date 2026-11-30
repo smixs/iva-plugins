@@ -43,6 +43,15 @@
         "sha": "9ef798d41711e970b20c06eeab798be9157fa839"
       },
       "description": "Russian sites and shops from a server abroad: a browser with a kept profile, orders at Market, WB and grocery chains, the VkusVill MCP."
+    },
+    {
+      "name": "digest-bookmarks",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/igor1309/digest-bookmarks",
+        "sha": "2fb88e4a2ce15b784437a2233b8a47a9c7005dd4"
+      },
+      "description": "Per-source cursors for recurring digests: the agent delivers with Iva's own tools, then commits, and only then do cursors move."
     }
   ]
 }

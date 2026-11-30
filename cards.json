@@ -113,6 +113,24 @@
       },
       "keys": [],
       "network": ["mcp.vkusvill.ru", "market.yandex.ru", "www.wildberries.ru"]
+    },
+    "digest-bookmarks": {
+      "title": "Digest Bookmarks",
+      "tagline": { "en": "Recurring digests that resume where they stopped", "ru": "Дайджесты, которые продолжают с места остановки" },
+      "category": "tools",
+      "author": { "name": "Igor Malyarov", "github": "igor1309" },
+      "repository": "https://github.com/igor1309/digest-bookmarks",
+      "added": "2026-11-30",
+      "summary": {
+        "en": "A recurring digest reads each source from where the last delivered digest stopped, not from a fixed calendar window. The agent delivers the digest with Iva's own tools, then commits: only then do the cursors move. A missed, failed or crashed run is read again by the next one, so delivery is at least once: a crash right after delivery can repeat a digest, never skip messages. An incomplete fetch marked complete can still miss messages.",
+        "ru": "Регулярный дайджест читает каждый источник с того места, где остановился последний доставленный, а не за фиксированное окно. Агент доставляет дайджест собственными средствами Ивы и затем фиксирует его: только тогда закладки сдвигаются. Пропущенный, неудачный или прерванный запуск перечитывается следующим, поэтому доставка — хотя бы один раз: сбой сразу после доставки может повторить дайджест, но не пропустить сообщения. Неполная выборка, помеченная полной, всё ещё может пропустить сообщения."
+      },
+      "runs": {
+        "en": "One skill and a local Python 3 script (standard library only): a ledger of per-source cursors. It sends nothing, starts no other program, has no network code and reads no keys. Its only state is one file of cursors under data/plugin-data, with no message content. No service, no timers.",
+        "ru": "Один скилл и локальный скрипт на Python 3 (только стандартная библиотека): реестр закладок по источникам. Он ничего не отправляет, не запускает других программ, не имеет сетевого кода и не читает ключей. Его состояние — один файл закладок в data/plugin-data, без содержимого сообщений. Без сервиса и таймеров."
+      },
+      "keys": [],
+      "network": []
     }
   }
 }
