@@ -312,3 +312,14 @@ export function issueSettled(
       return source?.url === target.url && source.sha === target.sha;
     });
 }
+
+/** The latest review this list left under a submission, without its mark and footer; "" when none. */
+export function lastReview(remarks: Remark[]): string {
+  const review = remarks.filter((remark) => remark.body.includes("<!-- iva-plugins-review ")).at(-1);
+  if (!review) return "";
+  return review.body
+    .split("\n")
+    .filter((line) => !line.startsWith("<!-- iva-plugins-review ") && !line.startsWith("<sub>"))
+    .join("\n")
+    .trim();
+}

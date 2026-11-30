@@ -19,7 +19,8 @@ working folder into it.
 
 ## What is in the working folder
 
-- `submission.md`: the pull request or issue as the author wrote it, with the author's comments.
+- `submission.md`: the pull request or issue as the author wrote it, with the author's comments and
+  the previous review of it, if there was one.
 - `facts.json`: what the script already established: the entry asked for, the commit read, and the
   checks that need no model with their results. Trust these; do not redo them.
 - `plugin/`: the author's repository at the commit to list (`plugin_path` in `facts.json` names the
@@ -66,8 +67,18 @@ Severity of a finding:
   could leak something by accident is `major`, not `blocker`: the author gets to fix it.
 - `major`: must change before the list takes it. `## Keys` or `## Network` missing or wrong; a
   description that does not match the code; defaults from the author's machine; setup or updates
-  that run unreviewed code; it fails on a clean Iva; no license.
+  that run unreviewed code; it fails on a clean Iva; it loses the owner's data or sends it to the
+  wrong place in normal use; no license.
+- A rare race, recovery after a crash, atomic writes, an edge case of input the owner does not give
+  in normal use: `minor`. The list asks for a plugin that is safe and works, not one without flaws.
 - `minor`: worth fixing, does not block.
+
+Give every finding in this one review: the author fixes them all in one commit.
+
+When `submission.md` holds the previous review, this is the next round. Check each of its points
+first. On code the previous round already read, a new finding is `minor` unless it is a blocker or
+loses or leaks the owner's data; code changed since then gets the full review. A point the author
+fixed is not raised again in other words.
 
 `decision` is `accept` only with no blocker and no major. `refuse` when there is a blocker. Otherwise
 `fix`. When the submission has no repository (the code is only in the issue text or in an archive),

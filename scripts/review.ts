@@ -49,6 +49,8 @@ import {
   envSecrets,
   isDue,
   issueSettled,
+  lastReview,
+  titleName,
   isRecord,
   issueForm,
   issueTarget,
@@ -477,7 +479,11 @@ function reviewOne(item: Submission): Review {
     writeFileSync(join(work, "facts.json"), JSON.stringify(facts, null, 2) + "\n");
     writeFileSync(
       join(work, "submission.md"),
-      [`# ${item.title}`, "", `${item.url} by @${item.author}`, "", item.body, "", "## Comments by the author", "", ...item.comments.map((comment) => `---\n\n${comment}\n`)].join("\n"),
+      [
+        `# ${item.title}`, "", `${item.url} by @${item.author}`, "", item.body, "",
+        "## Comments by the author", "", ...item.comments.map((comment) => `---\n\n${comment}\n`),
+        ...(lastReview(item.remarks) ? ["", "## The previous review of this submission", "", lastReview(item.remarks)] : []),
+      ].join("\n"),
     );
 
     const brief = readFileSync(join(root, "review/BRIEF.md"), "utf8");
@@ -531,6 +537,16 @@ function machineSecrets(): string[] {
   if (token.ok) values.push(token.out);
   values.push(...envSecrets(process.env));
   return values;
+}
+
+/** The author's open issues for a plugin that a pull request has just listed: answered, so closed. */
+function closeIssuesOf(pr: Submission): void {
+  const issues = ghJson(["issue", "list", "-R", REPO, "--state", "open", "--author", pr.author, "--json", "number,title"]);
+  for (const issue of (Array.isArray(issues) ? issues : []).filter(isRecord))
+    if (titleName(String(issue.title ?? "")) === titleName(pr.title)) {
+      const closed = run("gh", ["issue", "close", String(issue.number), "-R", REPO, "--comment", `Listed through #${pr.number}.`]);
+      if (!closed.ok) console.error(`issue ${issue.number}: ${closed.err}`);
+    }
 }
 
 /** The entry and the card an accepted issue becomes, merged as one pull request. */
@@ -645,6 +661,7 @@ function main(): void {
           if (item.kind === "pr") must("gh", ["pr", "merge", String(item.number), "-R", REPO, "--squash", "--match-head-commit", item.head]);
           else url = listIssue(review);
         must("gh", [item.kind, "comment", String(item.number), "-R", REPO, "--body-file", join(review.work, "comment.md")]);
+        if (review.decision === "accept" && item.kind === "pr") closeIssuesOf(item);
         lines.push(notice(review.decision, name, url));
       } catch (error) {
         lines.push(`Плагин ${name}: ${review.decision === "accept" ? "принят, но не влит" : "ответ не отправлен"} (${error instanceof Error ? error.message.slice(0, 200) : String(error)}) — ${item.url}`);

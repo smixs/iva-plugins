@@ -10,6 +10,7 @@ import {
   envSecrets,
   isDue,
   issueSettled,
+  lastReview,
   marker,
   foreignCardChanges,
   issueForm,
@@ -162,4 +163,11 @@ test("an issue moved to a pull request or listed at its commit waits for nothing
   assert.equal(issueSettled(issue, [], { plugins: [entry("iva-thing")] }), false);
   const listed = { name: "thing", source: { source: "url", url: "https://github.com/you/iva-thing.git", sha }, description: "" };
   assert.equal(issueSettled(issue, [], { plugins: [listed] }), true);
+});
+
+test("the latest review of a submission comes back without its mark and footer", () => {
+  assert.equal(lastReview([{ author: "x", at: "", body: "+1" }]), "");
+  const first = { author: "github-actions", at: "1", body: `old\n${marker("pr-1", "a")}` };
+  const second = { author: "github-actions", at: "2", body: `**needs changes**\n\n1. fix\n\n<sub>footer</sub>\n${marker("pr-1", "b")}` };
+  assert.equal(lastReview([first, second, { author: "you", at: "3", body: "done" }]), "**needs changes**\n\n1. fix");
 });
