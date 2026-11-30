@@ -50,9 +50,9 @@
         "source": "git-subdir",
         "url": "https://github.com/mamysh/iva-bitrix24",
         "path": "plugin",
-        "sha": "f993fe067189e5e65a2aeafbe766a20a854a5355"
+        "sha": "36cf1abf1779b670d493d8c8ec99c125a1296352"
       },
-      "description": "Read Bitrix24 tasks and documents. Preview and confirm changes to tasks, task discussions and employee accounts."
+      "description": "Read Bitrix24 tasks and documents. Confirm task updates, vault uploads, task-chat deletions and employee changes in Iva."
     }
   ]
 }
