@@ -112,7 +112,24 @@
         "ru": "Скиллы со скриптами, которые запускают на сервере браузер (Chrome, по желанию Camoufox), и один удалённый MCP-сервер. Один необязательный скрипт добавляет в профиль браузера корневые сертификаты Минцифры. Маршрут через российский IP настраивается отдельно, по инструкции автора."
       },
       "keys": [],
-      "network": ["mcp.vkusvill.ru", "market.yandex.ru", "www.wildberries.ru"]
+      "network": ["mcp.vkusvill.ru", "market.yandex.ru", "www.wildberries.ru"]    },
+    "med-visits": {
+      "title": "Med visits",
+      "tagline": { "en": "Keeps doctor appointments in one place", "ru": "Держит записи к врачам в одном месте" },
+      "category": "tools",
+      "author": { "name": "thebolshakov-design", "github": "thebolshakov-design" },
+      "repository": "https://github.com/thebolshakov-design/iva-med-visits",
+      "added": "2026-11-30",
+      "summary": {
+        "en": "One registry instead of three — calendar, cards and chat. Who goes to which doctor and when, and the days an appointment has been hanging without a date or a move, are counted by the script, not by hand. The morning brief gets one line: what falls in the next 14 days and what has been waiting too long.",
+        "ru": "Один реестр вместо трёх: календарь, карточки и переписка. Кто, к какому врачу и когда, а дни без даты или без переноса считает скрипт, а не память. В утренний обзор идёт одна строка: что на носу в ближайшие 14 дней и что висит слишком долго."
+      },
+      "runs": {
+        "en": "A skill and one Python script (standard library only) that Iva runs inside the agent when she reads or changes the registry. No service, no process of its own, no keys.",
+        "ru": "Скилл и один скрипт на Python (только стандартная библиотека), который Ива запускает внутри агента, когда читает или меняет реестр. Службы и своего процесса нет, ключей нет."
+      },
+      "keys": [],
+      "network": []
     }
   }
 }

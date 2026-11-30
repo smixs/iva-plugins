@@ -44,5 +44,15 @@
       },
       "description": "Russian sites and shops from a server abroad: a browser with a kept profile, orders at Market, WB and grocery chains, the VkusVill MCP."
     }
+,
+    {
+      "name": "med-visits",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/thebolshakov-design/iva-med-visits",
+        "sha": "85a1cecf6b007c6738b0b6f62e6cdea56d2ba1a3"
+      },
+      "description": "Doctor visits in one registry: who, which doctor, when, and how many days a visit hangs without a date."
+    }
   ]
 }
