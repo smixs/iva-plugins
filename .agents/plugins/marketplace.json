@@ -49,9 +49,9 @@
       "source": {
         "source": "url",
         "url": "https://github.com/igor1309/digest-bookmarks",
-        "sha": "cfe1316d6da9c21c30baefec8391cb2e8d292ca8"
+        "sha": "051ae7db280ccd93ee66716561dc6eb7d295de24"
       },
-      "description": "Per-source cursors for recurring digests: each report is sent with iva post to the owner-set chat, cursors move only on success."
+      "description": "Per-source cursors for recurring digests: the agent delivers each digest with Iva's own tools, then commits, and only then do the cursors move."
     }
   ]
 }
