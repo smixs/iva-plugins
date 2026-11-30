@@ -122,14 +122,14 @@
       "repository": "https://github.com/igor1309/digest-bookmarks",
       "added": "2026-11-30",
       "summary": {
-        "en": "A recurring digest reads each source from where the last delivered digest stopped, not from a fixed calendar window. The report is sent with Iva's own iva post to the chat the owner set in a config file, and cursors move only when that send succeeds. A missed or failed run is picked up by the next one; an incomplete fetch marked complete can still miss messages, and a crash right after sending can produce a duplicate.",
-        "ru": "Регулярный дайджест читает каждый источник с того места, где остановился последний доставленный, а не за фиксированное окно. Отчёт отправляется собственной командой Ивы iva post в чат, который владелец указал в конфиге, и закладки сдвигаются только при успешной отправке. Пропущенный или неудачный запуск подхватывает следующий; неполная выборка, помеченная полной, всё ещё может пропустить сообщения, а сбой сразу после отправки — дать дубль."
+        "en": "A recurring digest reads each source from where the last delivered digest stopped, not from a fixed calendar window. A private snapshot of the report is sent with Iva's own iva post to the chat the owner set in a config file, and cursors move only when that send succeeds. A missed or failed run is picked up by the next one; an incomplete fetch marked complete can still miss messages, and a crash right after sending can produce a duplicate.",
+        "ru": "Регулярный дайджест читает каждый источник с того места, где остановился последний доставленный, а не за фиксированное окно. Приватный снимок отчёта отправляется собственной командой Ивы iva post в чат, который владелец указал в конфиге, и закладки сдвигаются только при успешной отправке. Пропущенный или неудачный запуск подхватывает следующий; неполная выборка, помеченная полной, всё ещё может пропустить сообщения, а сбой сразу после отправки — дать дубль."
       },
       "runs": {
-        "en": "One skill and a local Python 3 script (standard library only). The script runs iva post to send a report; it has no network code of its own. State, reports and copies of fetched source messages are kept in a private folder under data/plugin-data until the owner deletes them. No service, no timers.",
-        "ru": "Один скилл и локальный скрипт на Python 3 (только стандартная библиотека). Скрипт отправляет отчёт через iva post, своего сетевого кода у него нет. Состояние, отчёты и копии прочитанных сообщений хранятся в приватной папке в data/plugin-data, пока владелец их не удалит. Без сервиса и таймеров."
+        "en": "One skill and a local Python 3 script (standard library only). The script runs iva post, which sends with Iva's Telegram bot token; it has no network code of its own. It runs in Iva's shell, which inherits every key in Iva's .env; Iva's outbound gate uses them to redact the text, and report excerpts are recorded in Iva's Trace. State, reports and copies of fetched source messages are kept in a private folder under data/plugin-data until the owner deletes them. No service, no timers.",
+        "ru": "Один скилл и локальный скрипт на Python 3 (только стандартная библиотека). Скрипт отправляет отчёт через iva post, которая использует токен Telegram-бота Ивы; своего сетевого кода у него нет. Он работает в shell Ивы, который наследует все ключи из .env Ивы; исходящий фильтр Ивы использует их для редактирования текста, а фрагменты отчётов попадают в Trace Ивы. Состояние, отчёты и копии прочитанных сообщений хранятся в приватной папке в data/plugin-data, пока владелец их не удалит. Без сервиса и таймеров."
       },
-      "keys": [],
+      "keys": ["TELEGRAM_BOT_TOKEN"],
       "network": ["api.telegram.org"]
     }
   }
