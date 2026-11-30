@@ -122,15 +122,15 @@
       "repository": "https://github.com/igor1309/digest-bookmarks",
       "added": "2026-11-30",
       "summary": {
-        "en": "A recurring digest reads each source from where the last delivered digest stopped, not from a fixed calendar window. Each digest goes only to the chat its owner lists in a config file; the report is saved before delivery, and the cursor moves only after Iva confirms in Trace that this report reached that chat. A missed or crashed run is picked up by the next one; an incomplete fetch marked complete can still miss messages, and uncertain delivery can send a duplicate.",
-        "ru": "Регулярный дайджест читает каждый источник с того места, где остановился последний доставленный, а не за фиксированное окно. Каждый дайджест уходит только в чат, который владелец указал в конфиге; отчёт сохраняется до отправки, а закладка сдвигается только после того, как Ива подтвердит в Trace, что этот отчёт дошёл в этот чат. Пропущенный или упавший запуск подхватывает следующий; неполная выборка, помеченная полной, всё ещё может пропустить сообщения, а неясная доставка — дать дубль."
+        "en": "A recurring digest reads each source from where the last delivered digest stopped, not from a fixed calendar window. The report is sent with Iva's own iva post to the chat the owner set in a config file, and cursors move only when that send succeeds. A missed or failed run is picked up by the next one; an incomplete fetch marked complete can still miss messages, and a crash right after sending can produce a duplicate.",
+        "ru": "Регулярный дайджест читает каждый источник с того места, где остановился последний доставленный, а не за фиксированное окно. Отчёт отправляется собственной командой Ивы iva post в чат, который владелец указал в конфиге, и закладки сдвигаются только при успешной отправке. Пропущенный или неудачный запуск подхватывает следующий; неполная выборка, помеченная полной, всё ещё может пропустить сообщения, а сбой сразу после отправки — дать дубль."
       },
       "runs": {
-        "en": "One skill and a local Python 3 script (standard library only). State, reports and copies of fetched source messages are kept in a private folder under data/plugin-data until the owner deletes them. No service, no network, no timers.",
-        "ru": "Один скилл и локальный скрипт на Python 3 (только стандартная библиотека). Состояние, отчёты и копии прочитанных сообщений хранятся в приватной папке в data/plugin-data, пока владелец их не удалит. Без сервиса, сети и таймеров."
+        "en": "One skill and a local Python 3 script (standard library only). The script runs iva post to send a report; it has no network code of its own. State, reports and copies of fetched source messages are kept in a private folder under data/plugin-data until the owner deletes them. No service, no timers.",
+        "ru": "Один скилл и локальный скрипт на Python 3 (только стандартная библиотека). Скрипт отправляет отчёт через iva post, своего сетевого кода у него нет. Состояние, отчёты и копии прочитанных сообщений хранятся в приватной папке в data/plugin-data, пока владелец их не удалит. Без сервиса и таймеров."
       },
       "keys": [],
-      "network": []
+      "network": ["api.telegram.org"]
     }
   }
 }
