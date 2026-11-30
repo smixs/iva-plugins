@@ -49,7 +49,7 @@
       "source": {
         "source": "url",
         "url": "https://github.com/igor1309/digest-bookmarks",
-        "sha": "383628ddd173467b90fecc555125040e77c13d9e"
+        "sha": "a964548eab98010f2a5b8257c213c00e19ef4ae3"
       },
       "description": "Per-source cursors for recurring digests: each report is sent with iva post to the owner-set chat, cursors move only on success."
     }
