@@ -43,6 +43,16 @@
         "sha": "9ef798d41711e970b20c06eeab798be9157fa839"
       },
       "description": "Russian sites and shops from a server abroad: a browser with a kept profile, orders at Market, WB and grocery chains, the VkusVill MCP."
+    },
+    {
+      "name": "bitrix24",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/mamysh/iva-bitrix24",
+        "path": "plugin",
+        "sha": "f993fe067189e5e65a2aeafbe766a20a854a5355"
+      },
+      "description": "Read Bitrix24 tasks and documents. Preview and confirm changes to tasks, task discussions and employee accounts."
     }
   ]
 }
