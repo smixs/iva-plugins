@@ -42,14 +42,16 @@ Read the code at that commit, not its description.
    writes outside its own folders or installs itself outside `iva plugin add`.
 2. Which keys it reads and which hosts it connects to, against `## Keys` and `## Network` of the
    README in the plugin folder (Iva shows these two sections to the owner before the install).
-   Count environment handed to child processes: a child that gets Iva's whole environment gets
-   every key.
+   Count the environment the plugin's own code hands to the processes it starts: an Extension that
+   spawns Python with `process.env` gives it every key. A script the model runs through Iva's shell
+   gets what Iva gives every shell command; that is not the plugin's doing and not a finding.
 3. Nothing personal and no secret: keys, tokens, chat ids, e-mail addresses, home paths, defaults
    that point at the author's own machine (they break the plugin anywhere else).
 4. The description, README and card text say what the code does, risks included. A name or
    description that promises less power than the code has (say, "read-only" with write calls) is a
    finding.
-5. It works on an owner's Iva that is not the author's: paths from Iva's working folder, nothing
+5. It works on an owner's Iva that is not the author's: paths from Iva's working folder (installed
+   plugins live in `data/custom/plugins/<name>/`; a moved `ASSISTANT_DATA_DIR` is `minor` at most), nothing
    that depends on the author's private files or services, `plugin.json` per Agent Plugins 1.0.0,
    skill descriptions of at most 120 characters (the prompt index cuts the rest), setup that does
    not run code from outside the listed commit (`curl … | bash` from a branch), updates that do
