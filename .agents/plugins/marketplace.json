@@ -43,6 +43,15 @@
         "sha": "9ef798d41711e970b20c06eeab798be9157fa839"
       },
       "description": "Russian sites and shops from a server abroad: a browser with a kept profile, orders at Market, WB and grocery chains, the VkusVill MCP."
+    },
+    {
+      "name": "digest-bookmarks",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/igor1309/digest-bookmarks",
+        "sha": "c608afa7d08124c9753cbfc170a01394698d9736"
+      },
+      "description": "Per-source cursors for recurring digests: reports staged durably, cursors advanced only after delivery is verified."
     }
   ]
 }

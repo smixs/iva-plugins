@@ -113,6 +113,24 @@
       },
       "keys": [],
       "network": ["mcp.vkusvill.ru", "market.yandex.ru", "www.wildberries.ru"]
+    },
+    "digest-bookmarks": {
+      "title": "Digest Bookmarks",
+      "tagline": { "en": "Recurring digests that never skip messages", "ru": "Регулярные дайджесты без пропусков" },
+      "category": "tools",
+      "author": { "name": "Igor Malyarov", "github": "igor1309" },
+      "repository": "https://github.com/igor1309/digest-bookmarks",
+      "added": "2026-11-30",
+      "summary": {
+        "en": "A recurring digest reads each source from where the last delivered digest stopped, not from a fixed calendar window. The report is saved before delivery, and the cursor moves only after Iva confirms in Trace that it was delivered, so a missed or crashed run is resumed rather than skipped.",
+        "ru": "Регулярный дайджест читает каждый источник с того места, где остановился последний доставленный, а не за фиксированное окно. Отчёт сохраняется до отправки, а закладка сдвигается только после того, как Ива подтвердит доставку в Trace, поэтому пропущенный или упавший запуск продолжается, а не теряется."
+      },
+      "runs": {
+        "en": "One skill and a local Python 3 script (standard library only) that keeps its state in a JSON file under data/plugin-data. No service, no network, no timers.",
+        "ru": "Один скилл и локальный скрипт на Python 3 (только стандартная библиотека), который хранит состояние в JSON-файле в data/plugin-data. Без сервиса, сети и таймеров."
+      },
+      "keys": [],
+      "network": []
     }
   }
 }
