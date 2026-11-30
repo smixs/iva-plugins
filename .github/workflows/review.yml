@@ -1,0 +1,92 @@
+# The automatic review of plugin submissions: scripts/review.ts on a fresh machine.
+# It reads the author's code as data and never runs it; the workflow checks out main only.
+name: review
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+  issues:
+    types: [opened, edited, reopened]
+  issue_comment:
+    types: [created, edited]
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "pr-<n> or issue-<n>, comma separated; empty reviews everything that waits"
+        required: false
+        default: ""
+      force:
+        description: "review what `only` names even when it was answered"
+        type: boolean
+        default: false
+      dry_run:
+        description: "write the comments to the run summary, change nothing on GitHub"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: review
+  cancel-in-progress: false
+
+jobs:
+  review:
+    if: github.event_name != 'issue_comment' || github.event.comment.user.type != 'Bot'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Codex and its sandbox
+        run: |
+          npm i -g @openai/codex@0.172.0
+          sudo apt-get install -y -qq bubblewrap
+          # Ubuntu 24.04 stops unprivileged user namespaces, and with them the Codex sandbox.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CODEX_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          EVENT: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number }}
+          ISSUE: ${{ github.event.issue.number }}
+          ISSUE_IS_PR: ${{ github.event.issue.pull_request != null }}
+          ONLY: ${{ inputs.only }}
+          FORCE: ${{ inputs.force }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          case "$EVENT" in
+            pull_request_target) ONLY="pr-$PR" ;;
+            issues) ONLY="issue-$ISSUE" ;;
+            issue_comment) if [ "$ISSUE_IS_PR" = true ]; then ONLY="pr-$ISSUE"; else ONLY="issue-$ISSUE"; fi ;;
+          esac
+          set --
+          [ -n "$ONLY" ] && set -- "$@" --only "$ONLY"
+          [ "$FORCE" = true ] && set -- "$@" --force
+          [ "$DRY_RUN" = true ] && set -- "$@" --dry-run
+          node scripts/review.ts --out "$RUNNER_TEMP/review" "$@"
+      - name: What was written
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: review
+          path: |
+            ${{ runner.temp }}/review/*/comment.md
+            ${{ runner.temp }}/review/*/review.json
+            ${{ runner.temp }}/review/*/verdict.json
+          if-no-files-found: ignore
+          retention-days: 14

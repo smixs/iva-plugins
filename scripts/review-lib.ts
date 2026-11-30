@@ -261,3 +261,54 @@ export function notice(decision: "accept" | "fix" | "refuse", name: string, url:
   const word = { accept: "внесён в список", fix: "вернул автору на правку", refuse: "отказ" }[decision];
   return `Плагин ${name}: ${word} — ${url}`;
 }
+
+/** The mark a review leaves in its comment: which submission at which version it answered. */
+export const marker = (id: string, version: string) => `<!-- iva-plugins-review ${id} ${version} -->`;
+
+export interface Remark {
+  author: string;
+  at: string;
+  body: string;
+}
+
+/**
+ * Whether a submission waits for a review. Not when a review of this version is already there, and
+ * not when the owner answered by hand after this version appeared: the next commit or comment of
+ * the author brings it back. Nothing is kept on disk, so a runner that forgets everything still knows.
+ */
+export function isDue(id: string, version: string, versionAt: string, remarks: Remark[], owner: string): boolean {
+  if (remarks.some((remark) => remark.body.includes(marker(id, version)))) return false;
+  const since = Date.parse(versionAt);
+  return !remarks.some((remark) => remark.author === owner && Number.isFinite(since) && Date.parse(remark.at) > since);
+}
+
+/** Values of the environment whose names say they are secret: how a runner's own keys reach `leaks`. */
+export function envSecrets(env: Record<string, string | undefined>): string[] {
+  return Object.entries(env)
+    .filter(([name, value]) => /KEY|TOKEN|SECRET|PASSWORD/iu.test(name) && (value ?? "").length >= 12)
+    .map(([, value]) => value!);
+}
+
+/** The plugin a submission's title names: "Plugin: med-visits" gives "med-visits". */
+export const titleName = (title: string) => title.replace(/^plugin:\s*/iu, "").trim().toLowerCase();
+
+/**
+ * An issue the list answers some other way, so it waits for nothing: its author moved it to an open
+ * pull request of the same plugin, or the list already names its repository at its commit.
+ */
+export function issueSettled(
+  issue: { author: string; title: string; body: string; comments: string[] },
+  openPullRequests: { author: string; title: string }[],
+  market: Json,
+): boolean {
+  const name = titleName(issue.title);
+  if (openPullRequests.some((pr) => pr.author === issue.author && titleName(pr.title) === name)) return true;
+  const target = issueTarget(issue.body, issue.comments);
+  if (!target?.sha) return false;
+  return (Array.isArray(market.plugins) ? market.plugins : [])
+    .filter(isRecord)
+    .some((entry) => {
+      const source = sourceOf(entry);
+      return source?.url === target.url && source.sha === target.sha;
+    });
+}

@@ -1,7 +1,7 @@
 /**
  * The automatic review of this list:
  *
- *   node scripts/review.ts [--dry-run] [--only pr-1,issue-3] [--notify] [--seed] [--out <dir>]
+ *   node scripts/review.ts [--dry-run] [--only pr-1,issue-3] [--force] [--notify] [--out <dir>]
  *   node scripts/review.ts --recheck <name>      (a listed plugin read again; never posts)
  *
  * For every open pull request and "Plugin:" issue it has not seen at this version, it fetches the
@@ -9,9 +9,10 @@
  * and hands the code to Codex (`review/BRIEF.md`, answer shaped by `review/verdict.schema.json`).
  * Accepted: a pull request is merged at the head that was read; an issue becomes the entry and
  * the card, merged the same way. Otherwise the author gets the review as a comment. Nothing from
- * the plugin is run. `--dry-run` writes the comments to disk and changes nothing on GitHub;
- * `--seed` records what is open now as seen; `--notify` sends one line per decision through
- * `iva notify`. Runs where `gh` is signed in as the owner of the list and `codex` has a login.
+ * the plugin is run. What was reviewed is read from the marks the reviews leave in their comments,
+ * so nothing is kept on disk (`.github/workflows/review.yml` runs it on a fresh machine).
+ * `--dry-run` writes the comments to disk and changes nothing on GitHub; `--force` reviews what
+ * `--only` names even when it was answered; `--notify` also sends each line through `iva notify`.
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -45,12 +46,17 @@ import {
   decide,
   foreignCardChanges,
   dotenvValues,
+  envSecrets,
+  isDue,
+  issueSettled,
   isRecord,
   issueForm,
   issueTarget,
   jsonStrings,
   leaks,
+  marker,
   notice,
+  type Remark,
   readVerdict,
   readmeSections,
   skillDescription,
@@ -62,7 +68,7 @@ const OWNER = "smixs";
 const root = join(import.meta.dirname, "..");
 const args = process.argv.slice(2);
 // An argument it does not know stops the run: a misspelt --dry-run must never mean a live one.
-const FLAGS = ["--dry-run", "--seed", "--notify"];
+const FLAGS = ["--dry-run", "--force", "--notify"];
 const OPTIONS = ["--only", "--out", "--recheck"];
 for (let at = 0; at < args.length; at++) {
   const arg = args[at]!;
@@ -80,7 +86,7 @@ const option = (name: string) => {
 };
 const recheck = option("--recheck");
 const dryRun = args.includes("--dry-run") || Boolean(recheck);
-const seed = args.includes("--seed");
+const force = args.includes("--force");
 const notifyOwner = args.includes("--notify");
 const only = option("--only").split(",").filter(Boolean);
 const stateDir = process.env.IVA_PLUGINS_REVIEW_STATE ?? join(homedir(), ".local/state/iva-plugins-review");
@@ -90,19 +96,20 @@ const effort = process.env.REVIEW_EFFORT ?? "high";
 const ivaDir = process.env.IVA_DIR ?? join(homedir(), "iva");
 const today = new Date().toISOString().slice(0, 10);
 
-function run(command: string, argv: string[], options: { cwd?: string; input?: string; timeout?: number } = {}) {
+interface RunOptions { cwd?: string; input?: string; timeout?: number; env?: NodeJS.ProcessEnv }
+function run(command: string, argv: string[], options: RunOptions = {}) {
   const result = spawnSync(command, argv, {
     cwd: options.cwd ?? root,
     input: options.input,
     encoding: "utf8",
     timeout: options.timeout ?? 180_000,
     maxBuffer: 64 * 1024 * 1024,
-    env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
+    env: { ...(options.env ?? process.env), GIT_TERMINAL_PROMPT: "0" },
   });
   const err = `${result.stderr ?? ""}`.trim() || (result.error?.message ?? "");
   return { ok: result.status === 0, out: `${result.stdout ?? ""}`.trim(), err };
 }
-function must(command: string, argv: string[], options: { cwd?: string; input?: string; timeout?: number } = {}) {
+function must(command: string, argv: string[], options: RunOptions = {}) {
   const result = run(command, argv, options);
   if (!result.ok) throw new Error(`${command} ${argv.slice(0, 4).join(" ")}: ${result.err.slice(0, 400)}`);
   return result.out;
@@ -129,27 +136,40 @@ interface Submission {
   title: string;
   body: string;
   comments: string[];
+  remarks: Remark[];
   version: string;
+  versionAt: string;
   head: string;
 }
 
 const login = (value: unknown) => (isRecord(value) ? String(value.login ?? "") : "");
 
-function authorComments(kind: "pr" | "issue", number: number, author: string): string[] {
-  const view = ghJson([kind, "view", String(number), "-R", REPO, "--json", "comments"]);
-  const comments = isRecord(view) && Array.isArray(view.comments) ? view.comments : [];
-  return comments.filter((comment) => isRecord(comment) && login(comment.author) === author).map((comment) => String((comment as Json).body ?? ""));
+/** When the body of an issue was last edited, if ever: an edit is a new version too. */
+function editedAt(number: number): string {
+  const query = `{repository(owner:"${REPO.split("/")[0]}",name:"${REPO.split("/")[1]}"){issue(number:${number}){lastEditedAt}}}`;
+  const result = run("gh", ["api", "graphql", "-f", `query=${query}`, "-q", ".data.repository.issue.lastEditedAt // empty"]);
+  return result.ok ? result.out : "";
 }
 
 function submission(kind: "pr" | "issue", raw: Json): Submission {
   const number = Number(raw.number);
   const author = login(raw.author);
   const body = String(raw.body ?? "");
-  const comments = authorComments(kind, number, author);
+  const view = ghJson([kind, "view", String(number), "-R", REPO, "--json", kind === "pr" ? "comments,commits,createdAt" : "comments,createdAt"]) as Json;
+  const remarks: Remark[] = (Array.isArray(view.comments) ? view.comments : [])
+    .filter(isRecord)
+    .map((comment) => ({ author: login(comment.author), at: String(comment.createdAt ?? ""), body: String(comment.body ?? "") }));
+  const own = remarks.filter((remark) => remark.author === author);
+  const comments = own.map((remark) => remark.body);
   const head = kind === "pr" ? String(raw.headRefOid ?? "") : "";
   const version =
     kind === "pr" ? head : createHash("sha256").update([body, ...comments].join("\n\u0000")).digest("hex").slice(0, 16);
-  return { id: `${kind}-${number}`, kind, number, url: String(raw.url ?? ""), author, title: String(raw.title ?? ""), body, comments, version, head };
+  const commits = Array.isArray(view.commits) ? view.commits.filter(isRecord) : [];
+  const versionAt =
+    kind === "pr"
+      ? String(commits.at(-1)?.committedDate ?? view.createdAt ?? "")
+      : [String(view.createdAt ?? ""), editedAt(number), ...own.map((remark) => remark.at)].filter(Boolean).sort().at(-1) ?? "";
+  return { id: `${kind}-${number}`, kind, number, url: String(raw.url ?? ""), author, title: String(raw.title ?? ""), body, comments, remarks, version, versionAt, head };
 }
 
 /** A listed plugin as if it were submitted again by its form: how a listed commit is reread. */
@@ -159,7 +179,7 @@ function relisted(name: string): Submission {
   const source = entry ? sourceOf(entry) : null;
   if (!source?.url) throw new Error(`${name} is not listed from a repository`);
   const body = `### Repository\n\n${source.url}${source.path ? `/tree/HEAD/${source.path}` : ""}\n\n### Commit\n\n${source.sha}\n`;
-  return { id: `recheck-${name}`, kind: "issue", number: 0, url: source.url, author: "", title: `Plugin: ${name}`, body, comments: [], version: source.sha, head: "" };
+  return { id: `recheck-${name}`, kind: "issue", number: 0, url: source.url, author: "", title: `Plugin: ${name}`, body, comments: [], remarks: [], version: source.sha, versionAt: "", head: "" };
 }
 
 function waiting(): Submission[] {
@@ -168,24 +188,38 @@ function waiting(): Submission[] {
     return [relisted(recheck)];
   }
   const prFields = "number,title,body,url,author,headRefOid,state";
-  const issueFields = "number,title,body,url,author,state";
-  if (only.length)
-    return only.map((id) => {
-      const [kind, number] = id.split("-");
-      if ((kind !== "pr" && kind !== "issue") || !number) throw new Error(`--only takes pr-<n> or issue-<n>, not ${id}`);
-      return submission(kind, ghJson([kind, "view", number, "-R", REPO, "--json", kind === "pr" ? prFields : issueFields]) as Json);
-    });
-  const prs = ghJson(["pr", "list", "-R", REPO, "--state", "open", "--limit", "100", "--json", prFields]);
-  const issues = ghJson(["issue", "list", "-R", REPO, "--state", "open", "--limit", "100", "--json", `${issueFields},labels`]);
-  const plugin = (raw: Json) =>
+  const issueFields = "number,title,body,url,author,state,labels";
+  const plugin = (kind: "pr" | "issue", raw: Json) =>
+    kind === "pr" ||
     /^plugin:/iu.test(String(raw.title ?? "")) ||
     (Array.isArray(raw.labels) && raw.labels.some((label) => isRecord(label) && label.name === "plugin"));
-  return [
-    ...(Array.isArray(prs) ? prs : []).filter(isRecord).map((raw) => ["pr", raw] as const),
-    ...(Array.isArray(issues) ? issues : []).filter(isRecord).filter(plugin).map((raw) => ["issue", raw] as const),
-  ]
-    .filter(([, raw]) => login(raw.author) !== OWNER) // the owner's own submissions are the owner's to merge
+  let found: (readonly ["pr" | "issue", Json])[];
+  if (only.length)
+    found = only.map((id) => {
+      const [kind, number] = id.split("-");
+      if ((kind !== "pr" && kind !== "issue") || !number) throw new Error(`--only takes pr-<n> or issue-<n>, not ${id}`);
+      return [kind, ghJson([kind, "view", number, "-R", REPO, "--json", kind === "pr" ? prFields : issueFields]) as Json] as const;
+    });
+  else {
+    const prs = ghJson(["pr", "list", "-R", REPO, "--state", "open", "--limit", "100", "--json", prFields]);
+    const issues = ghJson(["issue", "list", "-R", REPO, "--state", "open", "--limit", "100", "--json", issueFields]);
+    found = [
+      ...(Array.isArray(prs) ? prs : []).filter(isRecord).map((raw) => ["pr", raw] as const),
+      ...(Array.isArray(issues) ? issues : []).filter(isRecord).map((raw) => ["issue", raw] as const),
+    ];
+  }
+  const items = found
+    // Open plugin submissions of other people: the owner's own are the owner's to merge.
+    .filter(([kind, raw]) => force || (String(raw.state ?? "OPEN").toUpperCase() === "OPEN" && plugin(kind, raw) && login(raw.author) !== OWNER))
     .map(([kind, raw]) => submission(kind, raw));
+  if (force) return items;
+  const openPullRequests = items.some((item) => item.kind === "issue")
+    ? ((ghJson(["pr", "list", "-R", REPO, "--state", "open", "--limit", "100", "--json", "title,author"]) as Json[] | null) ?? []).map((pr) => ({ author: login(pr.author), title: String(pr.title ?? "") }))
+    : [];
+  const market = JSON.parse(git(["show", "origin/main:.agents/plugins/marketplace.json"])) as Json;
+  return items.filter(
+    (item) => isDue(item.id, item.version, item.versionAt, item.remarks, OWNER) && (item.kind === "pr" || !issueSettled(item, openPullRequests, market)),
+  );
 }
 
 // ---------------------------------------------------------------- reading the code
@@ -450,8 +484,9 @@ function reviewOne(item: Submission): Review {
     const prompt = `${brief}\n\n## This submission\n\n${item.id}: ${item.url}. The working folder is ${work}. Answer with the JSON only.\n`;
     const codex = run(
       "codex",
-      ["exec", "-s", "read-only", "--skip-git-repo-check", "--ephemeral", "--ignore-user-config", ...CLOSED, "-C", work, "-m", model, "-c", `model_reasoning_effort=${effort}`, "--output-schema", join(root, "review/verdict.schema.json"), "-o", join(work, "verdict.json"), "-"],
-      { cwd: work, input: prompt, timeout: 40 * 60_000 },
+      ["exec", "-s", "read-only", "--skip-git-repo-check", "--ephemeral", "--ignore-user-config", ...CLOSED, "-c", 'shell_environment_policy.inherit="core"', "-C", work, "-m", model, "-c", `model_reasoning_effort=${effort}`, "--output-schema", join(root, "review/verdict.schema.json"), "-o", join(work, "verdict.json"), "-"],
+      // Codex needs its own key and nothing that can write to GitHub.
+      { cwd: work, input: prompt, timeout: 40 * 60_000, env: { ...process.env, GH_TOKEN: undefined, GITHUB_TOKEN: undefined } },
     );
     writeFileSync(join(work, "codex.log"), `${codex.out}\n\n--- stderr\n${codex.err}\n`);
     review.verdict = existsSync(join(work, "verdict.json")) ? readVerdict(readFileSync(join(work, "verdict.json"), "utf8")) : null;
@@ -482,6 +517,7 @@ function comment(review: Review): string {
       : []),
     "",
     "<sub>Codex reads the code at the named commit by [review/BRIEF.md](https://github.com/smixs/iva-plugins/blob/main/review/BRIEF.md). A new commit, or a comment here with the repository and the commit, starts the review again.</sub>",
+    marker(review.submission.id, review.submission.version),
   ].join("\n");
 }
 
@@ -493,6 +529,7 @@ function machineSecrets(): string[] {
   if (existsSync(auth)) values.push(...jsonStrings(readJson(auth)));
   const token = run("gh", ["auth", "token"]);
   if (token.ok) values.push(token.out);
+  values.push(...envSecrets(process.env));
   return values;
 }
 
@@ -549,8 +586,14 @@ function listIssue(review: Review): string {
 
 // ---------------------------------------------------------------- the run
 
-interface State {
-  [id: string]: { version: string; decision: string; at: string };
+function report(lines: string[]): void {
+  for (const line of lines) console.log(line);
+  const summary = process.env.GITHUB_STEP_SUMMARY;
+  if (summary && lines.length) writeFileSync(summary, lines.map((line) => `- ${line}`).join("\n") + "\n", { flag: "a" });
+  if (lines.length && notifyOwner && !dryRun) {
+    const sent = run("iva", ["notify", lines.join("\n")], { cwd: ivaDir });
+    if (!sent.ok) console.error(`iva notify: ${sent.err}`);
+  }
 }
 
 function main(): void {
@@ -562,31 +605,11 @@ function main(): void {
   }
   writeFileSync(lock, String(process.pid));
   try {
-    const statePath = join(stateDir, "state.json");
-    const state = readJson(statePath) as unknown as State;
-    const retryAfter = 6 * 3600_000;
-    const due = (item: Submission) => {
-      const seen = state[item.id];
-      if (!seen || seen.version !== item.version) return true;
-      return seen.decision === "error" && Date.now() - Date.parse(seen.at) > retryAfter;
-    };
-    const items = waiting().filter((item) => only.length || recheck || due(item));
-    if (seed) {
-      for (const item of items) state[item.id] = { version: item.version, decision: "seen", at: new Date().toISOString() };
-      writeFileSync(statePath, JSON.stringify(state, null, 2) + "\n");
-      return console.log(`seeded ${items.length}: ${items.map((item) => item.id).join(", ")}`);
-    }
-    if (!items.length) return;
+    const items = waiting();
+    if (!items.length) return console.log("nothing waits");
     const broken = sandboxFailure();
     if (broken) {
-      const last = state._sandbox;
-      const line = `Проверка плагинов стоит: песочница Codex не запускает команды на этой машине (${broken}). Ждут: ${items.map((item) => item.url).join(", ")}`;
-      console.error(line);
-      if (!dryRun && (!last || Date.now() - Date.parse(last.at) > 24 * 3600_000)) {
-        state._sandbox = { version: broken, decision: "error", at: new Date().toISOString() };
-        writeFileSync(statePath, JSON.stringify(state, null, 2) + "\n");
-        if (notifyOwner) run("iva", ["notify", line], { cwd: ivaDir });
-      }
+      report([`Проверка плагинов стоит: песочница Codex не запускает команды на этой машине (${broken}). Ждут: ${items.map((item) => item.url).join(", ")}`]);
       process.exitCode = 3;
       return;
     }
@@ -599,11 +622,11 @@ function main(): void {
       const counts = ["blocker", "major", "minor"].map((severity) => review.verdict?.findings.filter((finding) => finding.severity === severity).length ?? 0);
       const failed = review.gates.filter((gate) => !gate.ok).map((gate) => gate.id);
       console.log(`${item.id} ${name}: ${review.decision}${review.error ? ` (${review.error})` : ""}; checks failed: ${failed.join(",") || "none"}; findings b/m/m ${counts.join("/")}; ${review.work}`);
-      writeFileSync(join(review.work, "review.json"), JSON.stringify({ ...review, submission: { ...item, body: undefined } }, null, 2) + "\n");
+      writeFileSync(join(review.work, "review.json"), JSON.stringify({ ...review, submission: { ...item, body: undefined, remarks: undefined } }, null, 2) + "\n");
       if (review.decision === "error") {
-        const again = state[item.id]?.version === item.version && state[item.id]?.decision === "error";
-        if (!again) lines.push(`Плагин ${name}: проверка не прошла (${review.error.slice(0, 200)}), повторю через 6 часов — ${item.url}`);
-        if (!dryRun) state[item.id] = { version: item.version, decision: "error", at: new Date().toISOString() };
+        // No comment: the next run tries again, and a failed run is what the owner hears about.
+        lines.push(`Плагин ${name}: проверка не прошла (${review.error.slice(0, 200)}) — ${item.url}`);
+        process.exitCode = 1;
         continue;
       }
       const text = comment(review);
@@ -611,8 +634,8 @@ function main(): void {
       if (dryRun) continue;
       const leak = leaks(text, secrets);
       if (leak) {
-        lines.push(`Плагин ${name}: ответ автору не отправлен, в нём ${leak}. Он лежит в ${join(review.work, "comment.md")} — ${item.url}`);
-        state[item.id] = { version: item.version, decision: "held", at: new Date().toISOString() };
+        lines.push(`Плагин ${name}: ответ автору не отправлен, в нём ${leak} — ${item.url}`);
+        process.exitCode = 1;
         continue;
       }
       try {
@@ -623,17 +646,12 @@ function main(): void {
           else url = listIssue(review);
         must("gh", [item.kind, "comment", String(item.number), "-R", REPO, "--body-file", join(review.work, "comment.md")]);
         lines.push(notice(review.decision, name, url));
-        state[item.id] = { version: item.version, decision: review.decision, at: new Date().toISOString() };
       } catch (error) {
         lines.push(`Плагин ${name}: ${review.decision === "accept" ? "принят, но не влит" : "ответ не отправлен"} (${error instanceof Error ? error.message.slice(0, 200) : String(error)}) — ${item.url}`);
+        process.exitCode = 1;
       }
     }
-    if (!dryRun) writeFileSync(statePath, JSON.stringify(state, null, 2) + "\n");
-    if (lines.length && notifyOwner && !dryRun) {
-      const sent = run("iva", ["notify", lines.join("\n")], { cwd: ivaDir });
-      if (!sent.ok) console.error(`iva notify: ${sent.err}`);
-    }
-    for (const line of lines) console.log(line);
+    report(lines);
   } finally {
     rmSync(lock, { force: true });
   }

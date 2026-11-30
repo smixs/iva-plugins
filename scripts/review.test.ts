@@ -7,6 +7,10 @@ import {
   changedEntries,
   decide,
   dotenvValues,
+  envSecrets,
+  isDue,
+  issueSettled,
+  marker,
   foreignCardChanges,
   issueForm,
   issueTarget,
@@ -134,4 +138,28 @@ test("the form's category maps to an id of cards.json", () => {
   assert.equal(categoryOf("Services and shopping", ids), "services");
   assert.equal(categoryOf("For plugin authors", ids), "authors");
   assert.equal(categoryOf("Another one", ids), "tools");
+});
+
+test("a submission waits until a review of its version or a later answer of the owner is there", () => {
+  const at = "2026-11-30T05:00:00Z";
+  assert.equal(isDue("pr-1", "abc", at, [], "smixs"), true);
+  assert.equal(isDue("pr-1", "abc", at, [{ author: "github-actions", at: "2026-11-30T06:00:00Z", body: `review ${marker("pr-1", "abc")}` }], "smixs"), false);
+  assert.equal(isDue("pr-1", "def", at, [{ author: "github-actions", at: "2026-11-30T06:00:00Z", body: marker("pr-1", "abc") }], "smixs"), true);
+  assert.equal(isDue("pr-1", "abc", at, [{ author: "smixs", at: "2026-11-30T06:00:00Z", body: "please fix" }], "smixs"), false);
+  assert.equal(isDue("pr-1", "abc", at, [{ author: "smixs", at: "2026-11-30T04:00:00Z", body: "earlier" }], "smixs"), true);
+  assert.equal(isDue("pr-1", "abc", at, [{ author: "someone", at: "2026-11-30T06:00:00Z", body: "+1" }], "smixs"), true);
+});
+
+test("secret values of the environment are taken by name", () => {
+  assert.deepEqual(envSecrets({ CODEX_API_KEY: "sk-123456789012", GH_TOKEN: "short", PATH: "/usr/bin:/bin:/x/y/z", MY_SECRET: "abcdefghijklmnop" }), ["sk-123456789012", "abcdefghijklmnop"]);
+});
+
+test("an issue moved to a pull request or listed at its commit waits for nothing", () => {
+  const issue = { author: "you", title: "Plugin: thing", body: `### Repository\n\nhttps://github.com/you/iva-thing\n\n### Commit\n\n${sha}\n`, comments: [] };
+  assert.equal(issueSettled(issue, [], { plugins: [] }), false);
+  assert.equal(issueSettled(issue, [{ author: "you", title: "Plugin: Thing" }], { plugins: [] }), true);
+  assert.equal(issueSettled(issue, [{ author: "other", title: "Plugin: thing" }], { plugins: [] }), false);
+  assert.equal(issueSettled(issue, [], { plugins: [entry("iva-thing")] }), false);
+  const listed = { name: "thing", source: { source: "url", url: "https://github.com/you/iva-thing.git", sha }, description: "" };
+  assert.equal(issueSettled(issue, [], { plugins: [listed] }), true);
 });
