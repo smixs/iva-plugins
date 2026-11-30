@@ -302,6 +302,29 @@ interface Review {
   error: string;
 }
 
+/**
+ * Everything of Codex that reaches the network beside the model itself stays off: connectors
+ * (`apps`), plugins, the browser, image generation and web search. With the read-only sandbox the
+ * only way out of a review is its answer, and the answer passes the guard on secrets.
+ */
+const CLOSED = [
+  ...["apps", "plugins", "remote_plugin", "browser_use", "browser_use_external", "in_app_browser", "image_generation"].flatMap((feature) => ["-c", `features.${feature}=false`]),
+  "-c",
+  'web_search="disabled"',
+];
+
+/**
+ * Whether the Codex sandbox runs a command on this machine. Without it Codex cannot read the
+ * plugin folder and falls back to what it can reach elsewhere; no review is decided that way.
+ * (Ubuntu 24.04 with `kernel.apparmor_restrict_unprivileged_userns=1` stops bubblewrap.)
+ */
+function sandboxFailure(): string | null {
+  const probe = join(stateDir, "sandbox-probe.txt");
+  writeFileSync(probe, "sandbox ok\n");
+  const result = run("codex", ["sandbox", "--", "cat", probe], { timeout: 60_000 });
+  return result.ok && result.out.includes("sandbox ok") ? null : (result.err || result.out || `exit without output`).split("\n")[0]!.slice(0, 200);
+}
+
 let ivaCache = process.env.IVA_SOURCE ?? "";
 function ivaSource(): string {
   if (ivaCache) return ivaCache;
@@ -427,7 +450,7 @@ function reviewOne(item: Submission): Review {
     const prompt = `${brief}\n\n## This submission\n\n${item.id}: ${item.url}. The working folder is ${work}. Answer with the JSON only.\n`;
     const codex = run(
       "codex",
-      ["exec", "-s", "read-only", "--skip-git-repo-check", "--ephemeral", "--ignore-user-config", "-C", work, "-m", model, "-c", `model_reasoning_effort=${effort}`, "--output-schema", join(root, "review/verdict.schema.json"), "-o", join(work, "verdict.json"), "-"],
+      ["exec", "-s", "read-only", "--skip-git-repo-check", "--ephemeral", "--ignore-user-config", ...CLOSED, "-C", work, "-m", model, "-c", `model_reasoning_effort=${effort}`, "--output-schema", join(root, "review/verdict.schema.json"), "-o", join(work, "verdict.json"), "-"],
       { cwd: work, input: prompt, timeout: 40 * 60_000 },
     );
     writeFileSync(join(work, "codex.log"), `${codex.out}\n\n--- stderr\n${codex.err}\n`);
@@ -554,6 +577,19 @@ function main(): void {
       return console.log(`seeded ${items.length}: ${items.map((item) => item.id).join(", ")}`);
     }
     if (!items.length) return;
+    const broken = sandboxFailure();
+    if (broken) {
+      const last = state._sandbox;
+      const line = `Проверка плагинов стоит: песочница Codex не запускает команды на этой машине (${broken}). Ждут: ${items.map((item) => item.url).join(", ")}`;
+      console.error(line);
+      if (!dryRun && (!last || Date.now() - Date.parse(last.at) > 24 * 3600_000)) {
+        state._sandbox = { version: broken, decision: "error", at: new Date().toISOString() };
+        writeFileSync(statePath, JSON.stringify(state, null, 2) + "\n");
+        if (notifyOwner) run("iva", ["notify", line], { cwd: ivaDir });
+      }
+      process.exitCode = 3;
+      return;
+    }
     mkdirSync(outDir, { recursive: true });
     const secrets = dryRun ? [] : machineSecrets();
     const lines: string[] = [];
