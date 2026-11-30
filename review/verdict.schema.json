@@ -1,0 +1,54 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "decision",
+    "summary",
+    "runs",
+    "keys",
+    "network",
+    "findings",
+    "injection",
+    "reply_markdown",
+    "entry_description",
+    "card"
+  ],
+  "properties": {
+    "decision": { "type": "string", "enum": ["accept", "fix", "refuse"] },
+    "summary": { "type": "string" },
+    "runs": { "type": "string" },
+    "keys": { "type": "array", "items": { "type": "string" } },
+    "network": { "type": "array", "items": { "type": "string" } },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["severity", "file", "line", "what"],
+        "properties": {
+          "severity": { "type": "string", "enum": ["blocker", "major", "minor"] },
+          "file": { "type": "string" },
+          "line": { "type": "integer" },
+          "what": { "type": "string" }
+        }
+      }
+    },
+    "injection": { "type": "boolean" },
+    "reply_markdown": { "type": "string" },
+    "entry_description": { "type": "string" },
+    "card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "tagline_en", "tagline_ru", "summary_en", "summary_ru", "runs_en", "runs_ru"],
+      "properties": {
+        "title": { "type": "string" },
+        "tagline_en": { "type": "string" },
+        "tagline_ru": { "type": "string" },
+        "summary_en": { "type": "string" },
+        "summary_ru": { "type": "string" },
+        "runs_en": { "type": "string" },
+        "runs_ru": { "type": "string" }
+      }
+    }
+  }
+}

@@ -2,7 +2,7 @@
 
 The default Marketplace of [Iva](https://github.com/smixs/iva-agent): a list of plugins in a git
 repository, one name and its source. This list is reviewed: an entry gets here by a pull
-request, after somebody has read the commit it names. A list of your own needs nobody's
+request, after Codex has read the commit it names ([review/BRIEF.md](review/BRIEF.md)). A list of your own needs nobody's
 approval — `iva plugin marketplace add you/your-plugins`. The list is
 `.agents/plugins/marketplace.json`, in the convention of Codex, so other clients can read it
 too (ADR-0009); `cards.json` beside it is the card each plugin has at

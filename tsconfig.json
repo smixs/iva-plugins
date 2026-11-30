@@ -20,5 +20,5 @@
     "skipLibCheck": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["trace/**/*.ts", "hello/test/**/*.ts"]
+  "include": ["trace/**/*.ts", "hello/test/**/*.ts", "scripts/**/*.ts"]
 }

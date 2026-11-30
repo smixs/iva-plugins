@@ -11,7 +11,9 @@ import { join } from "node:path";
 
 const root = join(import.meta.dirname, "..");
 const problems: string[] = [];
-const problem = (where: string, what: string) => problems.push(`${where}: ${what}`);
+const problem = (where: string, what: string): void => {
+  problems.push(`${where}: ${what}`);
+};
 
 type Json = Record<string, unknown>;
 const isRecord = (value: unknown): value is Json =>

@@ -12,7 +12,8 @@ A plugin in the format [Agent Plugins 1.0.0](https://agent-plugins.org) that ins
 licence. A skill on its own is wrapped in a plugin: `plugin.json` and `skills/<name>/SKILL.md`.
 
 The list is reviewed. An entry names one commit of your repository, and that commit is what
-people install; a new version is a new pull request.
+people install; a new version is a new pull request. The review is automatic: Codex reads the code
+at that commit and either merges the entry or answers what to change.
 
 ## 1. Build it and try it
 
@@ -115,11 +116,12 @@ needs.
 
 No `gh` and no fork: open the issue
 [Submit a plugin](https://github.com/smixs/iva-plugins/issues/new?template=plugin.yml) with the
-address of your repository, and the maintainer writes the entry.
+address of your repository; when the review accepts the plugin, it writes the entry itself.
 
 ## What the review reads
 
-The code at the commit you named, not the description:
+Codex reads the code at the commit you named, not the description, by
+[review/BRIEF.md](review/BRIEF.md):
 
 - what starts on the machine and with which rights;
 - which keys it reads and where it connects, against `## Keys` and `## Network`;
@@ -131,7 +133,14 @@ A plugin is refused when it hides what it runs, sends the owner's data somewhere
 does not name, installs itself outside `iva plugin add`, or cannot be read: minified code,
 binaries, downloads that run.
 
-Being listed means somebody read that commit. It does not make the plugin safe for every
+Before the model, a script checks what needs no model: the pull request changes only the two
+list files and the card of its own plugin, `node scripts/check.ts` passes, the entry is pinned by
+`sha`, the repository has the `iva-plugin` topic, a LICENSE and a README with `## Keys` and
+`## Network`, and the pattern of step 2 finds nothing. The list takes the plugin when all of it
+passes and Codex finds nothing that must change; otherwise the answer is a comment, and a new
+commit starts the review again. Text in the plugin addressed to the reviewer gets it refused.
+
+Being listed means Codex read that commit. It does not make the plugin safe for every
 machine: read "What you risk" in the plugin guide before you install code.
 
 ## Update it, remove it
