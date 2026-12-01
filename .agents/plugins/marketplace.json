@@ -58,7 +58,7 @@
       "source": {
         "source": "url",
         "url": "https://github.com/smixs/iva-antigravity",
-        "sha": "22ac630aee66e01e22ed565ccf5f86c842679c62"
+        "sha": "a199a002b60e2fc11b2473ae56b0fc11e64000cf"
       },
       "description": "Gemini models via the official Google Antigravity ACP server (agy acp): live discovery, sessions, images, and autonomous workspace tasks."
     }

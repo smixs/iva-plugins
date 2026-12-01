@@ -140,12 +140,12 @@
       "repository": "https://github.com/smixs/iva-antigravity",
       "added": "2026-12-02",
       "summary": {
-        "en": "Delegates coding, research, image and multi-turn tasks to Gemini models through Google's official Antigravity ACP server (agy acp). Authentication stays inside your local agy CLI (agy acp --login works over SSH) with no token scraping or raw model proxy.",
-        "ru": "Передаёт задачи по коду, анализу, картинкам и многошаговым сессиям моделям Gemini через официальный сервер Google Antigravity ACP (agy acp). Вход остаётся внутри локального agy CLI (agy acp --login работает по SSH), без извлечения токенов и сырого прокси модели."
+        "en": "Delegates coding, research, image and multi-turn tasks to Gemini models through Google's official Antigravity ACP server (agy acp). Sign in with Google, pick a model and adjust permissions right from /menu → Plugins → Antigravity, with no token scraping or raw model proxy.",
+        "ru": "Передаёт задачи по коду, анализу, картинкам и многошаговым сессиям моделям Gemini через официальный сервер Google Antigravity ACP (agy acp). Вход в Google, выбор модели и прав доступа работают прямо из /menu → Плагины → Antigravity, без извлечения токенов и сырого прокси модели."
       },
       "runs": {
-        "en": "One stdio MCP server (node server.ts) behind Iva's isolated MCP proxy. Each call runs the local official agy acp binary with --dangerously-skip-permissions by default (configurable to sandbox or default in antigravity.env). No code inside the agent's process.",
-        "ru": "Один stdio MCP-сервер (node server.ts) за изолированным MCP proxy Ивы. На каждый вызов запускает локальный официальный бинарник agy acp с --dangerously-skip-permissions по умолчанию (можно ограничить до sandbox или default в antigravity.env). Кода внутри процесса агента нет."
+        "en": "One stdio MCP server (node server.ts) behind Iva's isolated MCP proxy, plus a declarative /menu screen (sh.iva/menu.json → node lib/menu-helper.ts for status, live models and Google sign-in). Each call runs the local official agy acp binary with --dangerously-skip-permissions by default (configurable in /menu or antigravity.env). No code inside the agent's process.",
+        "ru": "Один stdio MCP-сервер (node server.ts) за изолированным MCP proxy Ивы и экран /menu (sh.iva/menu.json → node lib/menu-helper.ts для статуса, списка моделей и входа в Google). На каждый вызов запускает локальный официальный бинарник agy acp с --dangerously-skip-permissions по умолчанию (настраивается в /menu или antigravity.env). Кода внутри процесса агента нет."
       },
       "keys": ["GEMINI_API_KEY", "GOOGLE_CLOUD_PROJECT", "GOOGLE_CLOUD_LOCATION"],
       "network": ["daily-cloudcode-pa.googleapis.com", "generativelanguage.googleapis.com", "accounts.google.com", "aiplatform.googleapis.com"]
