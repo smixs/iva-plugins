@@ -11,6 +11,8 @@ import {
   isDue,
   issueSettled,
   lastReview,
+  previousRead,
+  tokensOf,
   marker,
   foreignCardChanges,
   issueForm,
@@ -170,4 +172,20 @@ test("the latest review of a submission comes back without its mark and footer",
   const first = { author: "github-actions", at: "1", body: `old\n${marker("pr-1", "a")}` };
   const second = { author: "github-actions", at: "2", body: `**needs changes**\n\n1. fix\n\n<sub>footer</sub>\n${marker("pr-1", "b")}` };
   assert.equal(lastReview([first, second, { author: "you", at: "3", body: "done" }]), "**needs changes**\n\n1. fix");
+});
+
+test("a review mark names the plugin commit it read, and older marks still answer", () => {
+  const read = "c".repeat(40);
+  assert.equal(marker("pr-1", "abc", read), `<!-- iva-plugins-review pr-1 abc read ${read} -->`);
+  const remark = (body: string) => ({ author: "github-actions", at: "2026-11-30T06:00:00Z", body });
+  assert.equal(isDue("pr-1", "abc", "2026-11-30T05:00:00Z", [remark(marker("pr-1", "abc", read))], "smixs"), false);
+  assert.equal(isDue("pr-1", "ab", "2026-11-30T05:00:00Z", [remark(marker("pr-1", "abc", read))], "smixs"), true);
+  assert.equal(previousRead([remark(marker("pr-1", "abc", read))]), read);
+  assert.equal(previousRead([remark(marker("pr-1", "abc", read)), remark(marker("pr-1", "def"))]), "");
+  assert.equal(previousRead([]), "");
+});
+
+test("tokens are summed over the turns of a codex run", () => {
+  const events = ['{"type":"turn.started"}', '{"type":"turn.completed","usage":{"input_tokens":100,"cached_input_tokens":40,"output_tokens":7}}', "noise", '{"type":"turn.completed","usage":{"input_tokens":5,"output_tokens":1}}'].join("\n");
+  assert.deepEqual(tokensOf(events), { input: 105, cached: 40, output: 8 });
 });

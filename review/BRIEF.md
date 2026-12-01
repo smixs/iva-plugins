@@ -25,8 +25,14 @@ working folder into it.
   checks that need no model with their results. Trust these; do not redo them.
 - `plugin/`: the author's repository at the commit to list (`plugin_path` in `facts.json` names the
   plugin folder inside it; empty means the root). Absent when the submission has no repository.
-- `old/`: the listed commit, when the submission moves an entry that is already listed. Read
-  `git diff --no-index old/<plugin_path> plugin/<plugin_path>` first, then what the diff touches.
+- A next round (`old_is` in `facts.json` is `previous review`): `changes.diff` is what the author
+  changed since the commit the previous round read, and `plugin/` holds only the changed files, the
+  files the previous review named, and the manifest, README and skill files. There is no `iva/`:
+  the previous round checked the plugin against Iva. Review the change and the previous points; the
+  rest of the plugin was read and did not change.
+- `old/`: when the submission moves an entry that is already listed (`old_is` is `listed`), the
+  listed commit. Read `git diff --no-index old/<plugin_path> plugin/<plugin_path>` first, then what
+  the diff touches.
 - `list/`: this list (`smixs/iva-plugins`) as it would be after the submission: `PUBLISH.md` (the
   rules authors follow), `cards.json`, `.agents/plugins/marketplace.json`.
 - `iva/`: Iva's public source at its released branch. How plugins work: `iva/docs/plugins.md`,

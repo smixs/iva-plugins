@@ -18,6 +18,7 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   closeSync,
+  copyFileSync,
   existsSync,
   lstatSync,
   mkdirSync,
@@ -25,6 +26,7 @@ import {
   readFileSync,
   readSync,
   readdirSync,
+  renameSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -50,6 +52,8 @@ import {
   isDue,
   issueSettled,
   lastReview,
+  previousRead,
+  tokensOf,
   titleName,
   isRecord,
   issueForm,
@@ -336,6 +340,7 @@ interface Review {
   decision: "accept" | "fix" | "refuse" | "error";
   work: string;
   error: string;
+  tokens: { input: number; cached: number; output: number } | null;
 }
 
 /**
@@ -390,16 +395,51 @@ function listCheck(listDir: string): Gate {
   return { id: "check", ok: result.ok, detail: result.ok ? result.out : (result.err || result.out).split("\n").slice(0, 8).join("; ") };
 }
 
+/**
+ * A next round: `plugin/` keeps only the files changed since the commit the previous review read,
+ * the files that review named, and the plugin's manifest, README and skill files; `changes.diff`
+ * is the change. The whole checkout moves beside the working folder for the checks that need no model.
+ */
+function narrowToChanges(work: string, path: string, previous: string): void {
+  const full = `${work}.full`;
+  rmSync(full, { recursive: true, force: true });
+  renameSync(join(work, "plugin"), full);
+  const id = work.split("/").at(-1)!;
+  const [before, after] = [`${id}.old/${path}`, `${id}.full/${path}`].map((dir) => dir.replace(/\/$/u, ""));
+  const diff = run("git", ["diff", "--no-index", "--no-color", "--", before!, after!], { cwd: outDir });
+  writeFileSync(join(work, "changes.diff"), diff.out.replaceAll(`${id}.old/`, "old/").replaceAll(`${id}.full/`, "plugin/") + "\n");
+  const names = run("git", ["diff", "--no-index", "--name-only", "--", before!, after!], { cwd: outDir }).out.split("\n");
+  const keep = new Set<string>();
+  for (const name of names) if (name.startsWith(`${id}.full/`)) keep.add(name.slice(`${id}.full/`.length));
+  const root = join(full, path);
+  const inPlugin = (file: string) => (path ? `${path.replace(/\/$/u, "")}/${file}` : file);
+  for (const file of ["plugin.json", "README.md", "mcp.json", "sh.iva/package.json"]) keep.add(inPlugin(file));
+  if (existsSync(join(root, "skills")))
+    for (const skill of readdirSync(join(root, "skills"))) keep.add(inPlugin(`skills/${skill}/SKILL.md`));
+  for (const named of previous.match(/[\w@.+-]+(?:\/[\w@.+-]+)*\.[A-Za-z]{1,5}\b/gu) ?? []) {
+    keep.add(named);
+    keep.add(inPlugin(named));
+  }
+  for (const file of keep) {
+    const from = join(full, file);
+    if (!existsSync(from) || lstatSync(from).isSymbolicLink() || !lstatSync(from).isFile()) continue;
+    mkdirSync(join(work, "plugin", file, ".."), { recursive: true });
+    copyFileSync(from, join(work, "plugin", file));
+  }
+  rmSync(`${work}.old`, { recursive: true, force: true });
+}
+
 function reviewOne(item: Submission): Review {
   const work = join(outDir, item.id);
-  rmSync(work, { recursive: true, force: true });
+  for (const dir of [work, `${work}.full`, `${work}.old`]) rmSync(dir, { recursive: true, force: true });
   mkdirSync(work, { recursive: true });
-  const review: Review = { submission: item, name: "", source: null, readme: "", gates: [], verdict: null, decision: "error", work, error: "" };
+  const review: Review = { submission: item, name: "", source: null, readme: "", gates: [], verdict: null, decision: "error", work, error: "", tokens: null };
   try {
     const gates: Gate[] = [];
     let entry: Json | undefined;
     let oldSource: Source | null = null;
     let category = "";
+    let oldKind = "";
 
     if (item.kind === "pr") {
       git(["fetch", "-q", "origin", "main", `+refs/pull/${item.number}/head:refs/review/${item.id}`]);
@@ -457,11 +497,18 @@ function reviewOne(item: Submission): Review {
           gates.push({ id: "name-free", ok: !listed, detail: listed ? `${review.name} is listed already: a new version is a pull request that moves its sha` : review.name });
         }
       }
-      if (oldSource?.sha && oldSource.url === review.source.url) fetchAt(oldSource.url, oldSource.sha, join(work, "old"));
+      // The next round gets only what changed since the commit the previous review read; a first
+      // one that moves a listed entry reads what changed since the listed commit.
+      const earlier = fetched ? previousRead(item.remarks) : "";
+      if (earlier && fetchAt(review.source.url, earlier, `${work}.old`)) {
+        oldKind = "previous review";
+        narrowToChanges(work, review.source.path, lastReview(item.remarks));
+      } else if (oldSource?.sha && oldSource.url === review.source.url && fetchAt(oldSource.url, oldSource.sha, join(work, "old"))) oldKind = "listed";
     }
     review.gates = gates;
 
-    symlinkSync(ivaSource(), join(work, "iva"));
+    // Iva's source is for the first read; a next round judges the change against that read.
+    if (oldKind !== "previous review") symlinkSync(ivaSource(), join(work, "iva"));
     const facts = {
       kind: item.kind,
       url: item.url,
@@ -472,7 +519,9 @@ function reviewOne(item: Submission): Review {
       repository: review.source?.url ?? "",
       commit: review.source?.sha ?? "",
       plugin_path: review.source?.path ?? "",
-      old_commit: existsSync(join(work, "old")) ? (oldSource?.sha ?? "") : "",
+      old_commit: oldKind === "listed" ? run("git", ["rev-parse", "HEAD"], { cwd: join(work, "old") }).out : oldKind ? previousRead(item.remarks) : "",
+      old_is: oldKind,
+      plugin_folder: oldKind === "previous review" ? "changed files only" : "whole",
       category,
       gates,
     };
@@ -490,11 +539,12 @@ function reviewOne(item: Submission): Review {
     const prompt = `${brief}\n\n## This submission\n\n${item.id}: ${item.url}. The working folder is ${work}. Answer with the JSON only.\n`;
     const codex = run(
       "codex",
-      ["exec", "-s", "read-only", "--skip-git-repo-check", "--ephemeral", "--ignore-user-config", ...CLOSED, "-c", 'shell_environment_policy.inherit="core"', "-C", work, "-m", model, "-c", `model_reasoning_effort=${effort}`, "--output-schema", join(root, "review/verdict.schema.json"), "-o", join(work, "verdict.json"), "-"],
+      ["exec", "--json", "-s", "read-only", "--skip-git-repo-check", "--ephemeral", "--ignore-user-config", ...CLOSED, "-c", 'shell_environment_policy.inherit="core"', "-C", work, "-m", model, "-c", `model_reasoning_effort=${effort}`, "--output-schema", join(root, "review/verdict.schema.json"), "-o", join(work, "verdict.json"), "-"],
       // Codex needs its own key and nothing that can write to GitHub.
       { cwd: work, input: prompt, timeout: 40 * 60_000, env: { ...process.env, GH_TOKEN: undefined, GITHUB_TOKEN: undefined } },
     );
     writeFileSync(join(work, "codex.log"), `${codex.out}\n\n--- stderr\n${codex.err}\n`);
+    review.tokens = tokensOf(codex.out);
     review.verdict = existsSync(join(work, "verdict.json")) ? readVerdict(readFileSync(join(work, "verdict.json"), "utf8")) : null;
     if (!review.verdict) {
       review.error = codex.ok ? "Codex answered without the agreed shape" : `Codex failed: ${codex.err.split("\n").slice(-3).join(" ")}`;
@@ -523,7 +573,7 @@ function comment(review: Review): string {
       : []),
     "",
     "<sub>Codex reads the code at the named commit by [review/BRIEF.md](https://github.com/smixs/iva-plugins/blob/main/review/BRIEF.md). A new commit, or a comment here with the repository and the commit, starts the review again.</sub>",
-    marker(review.submission.id, review.submission.version),
+    marker(review.submission.id, review.submission.version, review.source?.sha ?? ""),
   ].join("\n");
 }
 
@@ -637,7 +687,9 @@ function main(): void {
       const name = review.name || item.title.replace(/^plugin:\s*/iu, "") || item.id;
       const counts = ["blocker", "major", "minor"].map((severity) => review.verdict?.findings.filter((finding) => finding.severity === severity).length ?? 0);
       const failed = review.gates.filter((gate) => !gate.ok).map((gate) => gate.id);
-      console.log(`${item.id} ${name}: ${review.decision}${review.error ? ` (${review.error})` : ""}; checks failed: ${failed.join(",") || "none"}; findings b/m/m ${counts.join("/")}; ${review.work}`);
+      const tokens = review.tokens ? `tokens in ${review.tokens.input} (cached ${review.tokens.cached}) out ${review.tokens.output}` : "no tokens";
+      console.log(`${item.id} ${name}: ${review.decision}${review.error ? ` (${review.error})` : ""}; checks failed: ${failed.join(",") || "none"}; findings b/m/m ${counts.join("/")}; ${tokens}; ${review.work}`);
+      if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, `- ${item.id} ${name}: ${review.decision}, ${tokens}\n`, { flag: "a" });
       writeFileSync(join(review.work, "review.json"), JSON.stringify({ ...review, submission: { ...item, body: undefined, remarks: undefined } }, null, 2) + "\n");
       if (review.decision === "error") {
         // No comment: the next run tries again, and a failed run is what the owner hears about.

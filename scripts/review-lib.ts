@@ -263,7 +263,10 @@ export function notice(decision: "accept" | "fix" | "refuse", name: string, url:
 }
 
 /** The mark a review leaves in its comment: which submission at which version it answered. */
-export const marker = (id: string, version: string) => `<!-- iva-plugins-review ${id} ${version} -->`;
+/** The mark a review leaves: what it answered and, after `read`, the plugin commit it read. */
+export const marker = (id: string, version: string, read = "") =>
+  `<!-- iva-plugins-review ${id} ${version}${read ? ` read ${read}` : ""} -->`;
+const answered = (id: string, version: string) => `<!-- iva-plugins-review ${id} ${version} `;
 
 export interface Remark {
   author: string;
@@ -277,7 +280,7 @@ export interface Remark {
  * the author brings it back. Nothing is kept on disk, so a runner that forgets everything still knows.
  */
 export function isDue(id: string, version: string, versionAt: string, remarks: Remark[], owner: string): boolean {
-  if (remarks.some((remark) => remark.body.includes(marker(id, version)))) return false;
+  if (remarks.some((remark) => remark.body.includes(answered(id, version)))) return false;
   const since = Date.parse(versionAt);
   return !remarks.some((remark) => remark.author === owner && Number.isFinite(since) && Date.parse(remark.at) > since);
 }
@@ -322,4 +325,27 @@ export function lastReview(remarks: Remark[]): string {
     .filter((line) => !line.startsWith("<!-- iva-plugins-review ") && !line.startsWith("<sub>"))
     .join("\n")
     .trim();
+}
+
+/** The plugin commit the latest review of a submission read, when its mark names one. */
+export function previousRead(remarks: Remark[]): string {
+  const review = remarks.filter((remark) => remark.body.includes("<!-- iva-plugins-review ")).at(-1);
+  return /<!-- iva-plugins-review \S+ \S+ read ([a-f0-9]{40}) -->/u.exec(review?.body ?? "")?.[1] ?? "";
+}
+
+/** Tokens of a `codex exec --json` run, summed over its turns. */
+export function tokensOf(events: string): { input: number; cached: number; output: number } {
+  const total = { input: 0, cached: 0, output: 0 };
+  for (const line of events.split("\n")) {
+    if (!line.includes('"turn.completed"')) continue;
+    try {
+      const usage = (JSON.parse(line) as { usage?: Record<string, number> }).usage ?? {};
+      total.input += usage.input_tokens ?? 0;
+      total.cached += usage.cached_input_tokens ?? 0;
+      total.output += usage.output_tokens ?? 0;
+    } catch {
+      // not an event line
+    }
+  }
+  return total;
 }
