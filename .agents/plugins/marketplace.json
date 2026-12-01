@@ -52,6 +52,15 @@
         "sha": "2fb88e4a2ce15b784437a2233b8a47a9c7005dd4"
       },
       "description": "Per-source cursors for recurring digests: the agent delivers with Iva's own tools, then commits, and only then do cursors move."
+    },
+    {
+      "name": "antigravity",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/smixs/iva-antigravity",
+        "sha": "22ac630aee66e01e22ed565ccf5f86c842679c62"
+      },
+      "description": "Gemini models via the official Google Antigravity ACP server (agy acp): live discovery, sessions, images, and autonomous workspace tasks."
     }
   ]
 }
