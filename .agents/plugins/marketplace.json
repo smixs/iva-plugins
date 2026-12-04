@@ -52,6 +52,16 @@
         "sha": "2fb88e4a2ce15b784437a2233b8a47a9c7005dd4"
       },
       "description": "Per-source cursors for recurring digests: the agent delivers with Iva's own tools, then commits, and only then do cursors move."
+    },
+    {
+      "name": "bitrix24",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/mamysh/iva-bitrix24",
+        "path": "plugin",
+        "sha": "36cf1abf1779b670d493d8c8ec99c125a1296352"
+      },
+      "description": "Read Bitrix24 tasks and documents. Confirm task updates, vault uploads, task-chat deletions and employee changes in Iva."
     }
   ]
 }

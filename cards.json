@@ -131,6 +131,32 @@
       },
       "keys": [],
       "network": []
+    },
+    "bitrix24": {
+      "title": "Bitrix24",
+      "tagline": {
+        "en": "Bitrix24 tasks and documents in Iva",
+        "ru": "Задачи и документы Битрикс24 в Иве"
+      },
+      "category": "tools",
+      "author": {
+        "name": "mamysh",
+        "github": "mamysh"
+      },
+      "repository": "https://github.com/mamysh/iva-bitrix24",
+      "added": "2026-12-01",
+      "summary": {
+        "en": "Read tasks, discussions, documents and directories from your portal. In private Telegram-poll, confirmed changes can include task edits, vault uploads, deletion of selected messages or files from task chats, and employee changes.",
+        "ru": "Читайте задачи, обсуждения, документы и справочники портала. В личном Telegram-poll можно подтвердить изменения задач, загрузку из vault, удаление выбранных сообщений и файлов из чата задачи и кадровые операции."
+      },
+      "runs": {
+        "en": "After trust, Iva starts a local stdio MCP server and a user service for the employee queue and settings. They contact the owner-configured Bitrix24 HTTPS portal. Downloads can leave local copies in the attachments area of the vault.",
+        "ru": "После выдачи доверия Ива запускает локальный stdio MCP-сервер и службу кадровой очереди и настроек. Они обращаются к HTTPS-порталу Битрикс24 владельца. Скачанные документы могут сохраняться локально в каталоге вложений vault."
+      },
+      "keys": [
+        "BITRIX24_WEBHOOK_BASE_URL"
+      ],
+      "network": []
     }
   }
 }
