@@ -52,6 +52,15 @@
         "sha": "2fb88e4a2ce15b784437a2233b8a47a9c7005dd4"
       },
       "description": "Per-source cursors for recurring digests: the agent delivers with Iva's own tools, then commits, and only then do cursors move."
+    },
+    {
+      "name": "umbrella-pattern",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/tradenotilt/umbrella-pattern-plugin",
+        "sha": "d6638cfb02f131ce15228a9cb7e8265b4ab18cb7"
+      },
+      "description": "Umbrella Pattern: one registry, one architecture contract and one creator skill per entity type."
     }
   ]
 }

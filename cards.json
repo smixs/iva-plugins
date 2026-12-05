@@ -1,16 +1,38 @@
 {
   "categories": [
-    { "id": "voice", "en": "Voice", "ru": "Голос" },
-    { "id": "services", "en": "Services and shopping", "ru": "Сервисы и покупки" },
-    { "id": "tools", "en": "Tools", "ru": "Инструменты" },
-    { "id": "authors", "en": "For plugin authors", "ru": "Авторам плагинов" }
+    {
+      "id": "voice",
+      "en": "Voice",
+      "ru": "Голос"
+    },
+    {
+      "id": "services",
+      "en": "Services and shopping",
+      "ru": "Сервисы и покупки"
+    },
+    {
+      "id": "tools",
+      "en": "Tools",
+      "ru": "Инструменты"
+    },
+    {
+      "id": "authors",
+      "en": "For plugin authors",
+      "ru": "Авторам плагинов"
+    }
   ],
   "plugins": {
     "trace": {
       "title": "Trace",
-      "tagline": { "en": "Shows what Iva did in a turn, step by step", "ru": "Показывает, что Ива делала, шаг за шагом" },
+      "tagline": {
+        "en": "Shows what Iva did in a turn, step by step",
+        "ru": "Показывает, что Ива делала, шаг за шагом"
+      },
       "category": "tools",
-      "author": { "name": "Sergey Shima", "github": "smixs" },
+      "author": {
+        "name": "Sergey Shima",
+        "github": "smixs"
+      },
       "repository": "https://github.com/smixs/iva-plugins/tree/main/trace",
       "added": "2026-08-18",
       "summary": {
@@ -26,9 +48,15 @@
     },
     "hello": {
       "title": "Hello",
-      "tagline": { "en": "A sample plugin with code", "ru": "Образец плагина с кодом" },
+      "tagline": {
+        "en": "A sample plugin with code",
+        "ru": "Образец плагина с кодом"
+      },
       "category": "authors",
-      "author": { "name": "Sergey Shima", "github": "smixs" },
+      "author": {
+        "name": "Sergey Shima",
+        "github": "smixs"
+      },
       "repository": "https://github.com/smixs/iva-plugins/tree/main/hello",
       "added": "2026-08-18",
       "summary": {
@@ -44,9 +72,15 @@
     },
     "yandex-taxi": {
       "title": "Yandex Taxi",
-      "tagline": { "en": "Orders Yandex Taxi", "ru": "Заказывает Яндекс Такси" },
+      "tagline": {
+        "en": "Orders Yandex Taxi",
+        "ru": "Заказывает Яндекс Такси"
+      },
       "category": "services",
-      "author": { "name": "Sergey Shima", "github": "smixs" },
+      "author": {
+        "name": "Sergey Shima",
+        "github": "smixs"
+      },
       "repository": "https://github.com/smixs/yandex-taxi-skill",
       "added": "2026-11-22",
       "summary": {
@@ -58,13 +92,21 @@
         "ru": "Скиллы и один shell-скрипт, который управляет agent-browser. Кода внутри процесса агента нет, перезапуск не нужен."
       },
       "keys": [],
-      "network": ["taxi.yandex.uz"]
+      "network": [
+        "taxi.yandex.uz"
+      ]
     },
     "voice-reply": {
       "title": "Voice Reply",
-      "tagline": { "en": "Answers with voice", "ru": "Отвечает голосом" },
+      "tagline": {
+        "en": "Answers with voice",
+        "ru": "Отвечает голосом"
+      },
       "category": "voice",
-      "author": { "name": "Entset", "github": "Entset" },
+      "author": {
+        "name": "Entset",
+        "github": "Entset"
+      },
       "repository": "https://github.com/Entset/iva-voice-reply",
       "added": "2026-11-22",
       "summary": {
@@ -75,14 +117,26 @@
         "en": "Code inside the agent's process: three tools and two hooks. It starts ffmpeg, and for the free engine a Python script with the Silero model that you install yourself. It reads the bot token to send voice messages.",
         "ru": "Код внутри процесса агента: три инструмента и два хука. Запускает ffmpeg, а для бесплатного движка Python-скрипт с моделью Silero, которую вы ставите сами. Читает токен бота, чтобы отправлять голосовые."
       },
-      "keys": ["OPENROUTER_API_KEY", "TELEGRAM_BOT_TOKEN"],
-      "network": ["openrouter.ai", "api.telegram.org"]
+      "keys": [
+        "OPENROUTER_API_KEY",
+        "TELEGRAM_BOT_TOKEN"
+      ],
+      "network": [
+        "openrouter.ai",
+        "api.telegram.org"
+      ]
     },
     "alice-webhook": {
       "title": "Alice",
-      "tagline": { "en": "Talks through Yandex Alice", "ru": "Говорит через Яндекс Алису" },
+      "tagline": {
+        "en": "Talks through Yandex Alice",
+        "ru": "Говорит через Яндекс Алису"
+      },
       "category": "voice",
-      "author": { "name": "Entset", "github": "Entset" },
+      "author": {
+        "name": "Entset",
+        "github": "Entset"
+      },
       "repository": "https://github.com/Entset/iva-alice",
       "added": "2026-11-22",
       "summary": {
@@ -93,14 +147,25 @@
         "en": "Code inside the agent's process: a channel with one public route, /alice, closed by a shared secret. The setup script, which you run with sudo, installs Caddy and opens that one path to the internet over HTTPS.",
         "ru": "Код внутри процесса агента: канал с одним публичным путём /alice, закрытым общим секретом. Скрипт настройки, который вы запускаете через sudo, ставит Caddy и открывает в интернет по HTTPS только этот путь."
       },
-      "keys": ["ALICE_WEBHOOK_TOKEN"],
-      "network": ["dialogs.yandex.ru", "api.ipify.org"]
+      "keys": [
+        "ALICE_WEBHOOK_TOKEN"
+      ],
+      "network": [
+        "dialogs.yandex.ru",
+        "api.ipify.org"
+      ]
     },
     "runet": {
       "title": "Runet",
-      "tagline": { "en": "Shops at Russian stores", "ru": "Покупает в российских магазинах" },
+      "tagline": {
+        "en": "Shops at Russian stores",
+        "ru": "Покупает в российских магазинах"
+      },
       "category": "services",
-      "author": { "name": "Entset", "github": "Entset" },
+      "author": {
+        "name": "Entset",
+        "github": "Entset"
+      },
       "repository": "https://github.com/Entset/iva-runet",
       "added": "2026-11-22",
       "summary": {
@@ -112,13 +177,23 @@
         "ru": "Скиллы со скриптами, которые запускают на сервере браузер (Chrome, по желанию Camoufox), и один удалённый MCP-сервер. Один необязательный скрипт добавляет в профиль браузера корневые сертификаты Минцифры. Маршрут через российский IP настраивается отдельно, по инструкции автора."
       },
       "keys": [],
-      "network": ["mcp.vkusvill.ru", "market.yandex.ru", "www.wildberries.ru"]
+      "network": [
+        "mcp.vkusvill.ru",
+        "market.yandex.ru",
+        "www.wildberries.ru"
+      ]
     },
     "digest-bookmarks": {
       "title": "Digest Bookmarks",
-      "tagline": { "en": "Recurring digests that resume where they stopped", "ru": "Дайджесты, которые продолжают с места остановки" },
+      "tagline": {
+        "en": "Recurring digests that resume where they stopped",
+        "ru": "Дайджесты, которые продолжают с места остановки"
+      },
       "category": "tools",
-      "author": { "name": "Igor Malyarov", "github": "igor1309" },
+      "author": {
+        "name": "Igor Malyarov",
+        "github": "igor1309"
+      },
       "repository": "https://github.com/igor1309/digest-bookmarks",
       "added": "2026-11-30",
       "summary": {
@@ -128,6 +203,30 @@
       "runs": {
         "en": "One skill and a local Python 3 script (standard library only): a ledger of per-source cursors. It sends nothing, starts no other program, has no network code and reads no keys. Its only state is one file of cursors under data/plugin-data, with no message content. No service, no timers.",
         "ru": "Один скилл и локальный скрипт на Python 3 (только стандартная библиотека): реестр закладок по источникам. Он ничего не отправляет, не запускает других программ, не имеет сетевого кода и не читает ключей. Его состояние — один файл закладок в data/plugin-data, без содержимого сообщений. Без сервиса и таймеров."
+      },
+      "keys": [],
+      "network": []
+    },
+    "umbrella-pattern": {
+      "title": "Umbrella Pattern",
+      "tagline": {
+        "en": "Index, rules and a creator for one entity type",
+        "ru": "Индекс, правила и Creator для типа сущностей"
+      },
+      "category": "authors",
+      "author": {
+        "name": "Ruslan Sidorov",
+        "github": "tradenotilt"
+      },
+      "repository": "https://github.com/tradenotilt/umbrella-pattern-plugin",
+      "added": "2026-12-05",
+      "summary": {
+        "en": "A skill that keeps one type of entity uniform: a registry, an architecture contract, a creator checklist and the entities themselves. Ask Iva to start an umbrella for services, plugins or projects.",
+        "ru": "Навык, который держит один тип сущностей единообразно: реестр, контракт архитектуры, чек-лист Creator и сами сущности. Достаточно попросить Иву завести зонтик для сервисов, плагинов или проектов."
+      },
+      "runs": {
+        "en": "Skills only; nothing runs on the machine.",
+        "ru": "Только навыки; на машине ничего не запускается."
       },
       "keys": [],
       "network": []
