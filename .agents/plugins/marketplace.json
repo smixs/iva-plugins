@@ -58,7 +58,7 @@
       "source": {
         "source": "url",
         "url": "https://github.com/tradenotilt/umbrella-pattern-plugin",
-        "sha": "d6638cfb02f131ce15228a9cb7e8265b4ab18cb7"
+        "sha": "4c352e78d1c34e2fe8985deb4649c219a944dcc2"
       },
       "description": "Umbrella Pattern: one registry, one architecture contract and one creator skill per entity type."
     }
