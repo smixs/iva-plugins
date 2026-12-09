@@ -230,6 +230,30 @@
       },
       "keys": [],
       "network": []
+    },
+    "status-sync": {
+      "title": "Status Sync",
+      "tagline": {
+        "en": "Syncs brief work-status updates",
+        "ru": "Синхронизирует короткие рабочие статусы"
+      },
+      "category": "tools",
+      "author": {
+        "name": "Smarjtke",
+        "github": "Smarjtke"
+      },
+      "repository": "https://github.com/Smarjtke/iva-status-sync",
+      "added": "2026-12-09",
+      "summary": {
+        "en": "Iva matches brief reports such as sent, done or in progress to existing tasks and memory. It closes only the explicitly completed step, updates stated due dates and avoids duplicate tasks or invented follow-up stages.",
+        "ru": "Ива сопоставляет короткие отчёты вроде «отправил», «готово» или «в работе» с существующими задачами и памятью. Она закрывает только явно завершённый шаг, обновляет названные сроки и не создаёт дубли или выдуманные следующие этапы."
+      },
+      "runs": {
+        "en": "Skills only; nothing runs on the machine.",
+        "ru": "Только навыки; на машине ничего не запускается."
+      },
+      "keys": [],
+      "network": []
     }
   }
 }
