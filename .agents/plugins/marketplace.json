@@ -67,7 +67,7 @@
       "source": {
         "source": "url",
         "url": "https://github.com/Smarjtke/iva-status-sync",
-        "sha": "96edac7a981c0f6ba149916b0e8c23db868981a7"
+        "sha": "cb55b42c2a6ed6a8bdff75ecb97805e28e12997c"
       },
       "description": "Keeps short work-status updates in sync with existing tasks and memory without duplicates or inventing later stages."
     }
