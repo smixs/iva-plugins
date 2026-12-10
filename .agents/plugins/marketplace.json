@@ -61,6 +61,15 @@
         "sha": "4c352e78d1c34e2fe8985deb4649c219a944dcc2"
       },
       "description": "Umbrella Pattern: one registry, one architecture contract and one creator skill per entity type."
+    },
+    {
+      "name": "status-sync",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/Smarjtke/iva-status-sync",
+        "sha": "ed9bacf95d25f706bfc764144910e505f9886670"
+      },
+      "description": "Keeps short work-status updates in sync with existing tasks and memory without duplicates or inventing later stages."
     }
   ]
 }

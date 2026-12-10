@@ -230,6 +230,36 @@
       },
       "keys": [],
       "network": []
+    },
+    "status-sync": {
+      "title": "Status Sync",
+      "tagline": {
+        "en": "Syncs brief work-status updates",
+        "ru": "Синхронизирует короткие рабочие статусы"
+      },
+      "category": "tools",
+      "author": {
+        "name": "Smarjtke",
+        "github": "Smarjtke"
+      },
+      "repository": "https://github.com/Smarjtke/iva-status-sync",
+      "added": "2026-12-09",
+      "summary": {
+        "en": "Iva matches brief reports such as sent, done or in progress to existing tasks and memory. It closes only the explicitly completed step, updates stated due dates and avoids duplicates or invented follow-up stages. With Iva's optional hybrid memory search enabled, search terms can go to the configured embedding provider.",
+        "ru": "Ива сопоставляет короткие отчёты вроде «отправил», «готово» или «в работе» с существующими задачами и памятью. Она закрывает только явно завершённый шаг, обновляет названные сроки и не создаёт дубли или выдуманные следующие этапы. При включённом в Иве опциональном гибридном поиске поисковые фразы могут уходить настроенному провайдеру эмбеддингов."
+      },
+      "runs": {
+        "en": "Skills only; nothing starts on the machine. The skill uses Iva's built-in task and memory tools.",
+        "ru": "Только навыки; на машине ничего не запускается. Навык использует встроенные инструменты задач и памяти Ивы."
+      },
+      "keys": [
+        "JINA_API_KEY",
+        "DEEPINFRA_API_KEY"
+      ],
+      "network": [
+        "api.jina.ai",
+        "api.deepinfra.com"
+      ]
     }
   }
 }
