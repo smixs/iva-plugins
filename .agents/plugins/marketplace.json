@@ -17,6 +17,11 @@
       "description": "Orders Yandex Taxi through a browser: price quote, order, car tracking. No order without the owner's explicit yes."
     },
     {
+      "name": "tg-emoji-guard",
+      "source": "./tg-emoji-guard",
+      "description": "Repairs unclosed Telegram custom emoji tags before delivery without logging text, using keys, or touching the network."
+    },
+    {
       "name": "voice-reply",
       "source": {
         "source": "url",

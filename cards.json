@@ -96,6 +96,30 @@
         "taxi.yandex.uz"
       ]
     },
+    "tg-emoji-guard": {
+      "title": "Telegram Emoji Guard",
+      "tagline": {
+        "en": "Repairs unclosed Telegram custom emoji tags",
+        "ru": "Чинит незакрытые теги эмодзи Telegram"
+      },
+      "category": "tools",
+      "author": {
+        "name": "Sergey Shima",
+        "github": "smixs"
+      },
+      "repository": "https://github.com/smixs/iva-plugins/tree/main/tg-emoji-guard",
+      "added": "2026-12-13",
+      "summary": {
+        "en": "Deterministic local repair for unclosed or broken Telegram custom emoji tags before delivery. Closes tags right after a single emoji grapheme while keeping valid markup, code blocks, buttons and widgets byte-identical. Needs Iva beta 0b092f5d or newer with outboundText support, plus iva plugin trust.",
+        "ru": "Детерминированно чинит незакрытые и оборванные теги Telegram custom emoji до отправки сообщения. Закрывает тег сразу после одной графемы эмодзи, сохраняя валидную разметку, блоки кода, кнопки и виджеты байт в байт. Требует ядро Ивы от beta 0b092f5d с поддержкой outboundText и iva plugin trust."
+      },
+      "runs": {
+        "en": "Code inside the agent's process (outboundText extension handler). No services, no MCP servers, no network.",
+        "ru": "Код внутри процесса агента (обработчик outboundText). Сервисов, MCP-серверов и сети нет."
+      },
+      "keys": [],
+      "network": []
+    },
     "voice-reply": {
       "title": "Voice Reply",
       "tagline": {

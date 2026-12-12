@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "tg-emoji-guard",
+  "version": "0.1.0",
+  "description": "Deterministic local repair for unclosed Telegram custom emoji tags.",
+  "license": "MIT",
+  "keywords": [
+    "telegram",
+    "custom-emoji",
+    "outbox",
+    "guard"
+  ],
+  "author": {
+    "name": "Sergey Shima",
+    "url": "https://github.com/smixs"
+  },
+  "repository": "https://github.com/smixs/iva-plugins/tree/main/tg-emoji-guard",
+  "extensions": {
+    "sh.iva": {}
+  }
+}
