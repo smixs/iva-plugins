@@ -284,6 +284,30 @@
         "api.jina.ai",
         "api.deepinfra.com"
       ]
+    },
+    "tg-lookup": {
+      "title": "Telegram Lookup",
+      "tagline": {
+        "en": "Fast read-only Telegram chat lookup",
+        "ru": "Быстрый поиск по чатам Telegram"
+      },
+      "category": "tools",
+      "author": {
+        "name": "Sergey Shima",
+        "github": "smixs"
+      },
+      "repository": "https://github.com/smixs/iva-tg-lookup",
+      "added": "2026-12-17",
+      "summary": {
+        "en": "Resolves Telegram contacts and work groups by name, role, @username or t.me link in seconds, returning the last incoming and outgoing messages, scheduled replies, waiting status, and matching quotes about money, percentages, dates, and contracts. Uses Cyrillic/Latin transliteration, Russian inflected stems, and a 5-minute local dialog cache to avoid slow full-dialog scans.",
+        "ru": "За секунды находит контакты и рабочие группы в Telegram по имени, роли, @username или ссылке t.me, показывает последние входящие и исходящие сообщения, очередь отложки, статус ожидания ответа и цитаты про деньги, проценты, даты и договоры. Поддерживает транслитерацию, русские склонения и 5-минутный локальный кэш диалогов без медленного обхода всех чатов."
+      },
+      "runs": {
+        "en": "One skill and a local Python 3 script (standard library only) calling a local read-only Telegram CLI proxy (TG_BIN, default ~/.telegram-proxy/tg). Caches dialog metadata for 5 minutes in data/plugin-data/tg-lookup, reads no keys, sends nothing, and starts no background service.",
+        "ru": "Один скилл и локальный скрипт на Python 3 (только стандартная библиотека), вызывающий локальный Telegram CLI в режиме чтения (TG_BIN, по умолчанию ~/.telegram-proxy/tg). Кэширует список диалогов на 5 минут в data/plugin-data/tg-lookup, не читает ключей, ничего не отправляет и не запускает фоновых сервисов."
+      },
+      "keys": [],
+      "network": []
     }
   }
 }

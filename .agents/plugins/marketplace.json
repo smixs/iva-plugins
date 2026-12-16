@@ -75,6 +75,15 @@
         "sha": "ed9bacf95d25f706bfc764144910e505f9886670"
       },
       "description": "Keeps short work-status updates in sync with existing tasks and memory without duplicates or inventing later stages."
+    },
+    {
+      "name": "tg-lookup",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/smixs/iva-tg-lookup",
+        "sha": "8f96e246cbd9abb0022093f7f5113870b34b9fae"
+      },
+      "description": "Fast read-only lookup of Telegram contacts, chats, last replies, scheduled queues, and deal terms via a local tg CLI."
     }
   ]
 }
