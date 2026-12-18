@@ -284,6 +284,30 @@
         "api.jina.ai",
         "api.deepinfra.com"
       ]
+    },
+    "rules-audit": {
+      "title": "Rules Audit",
+      "tagline": {
+        "en": "Cleans up and shrinks Iva's rules",
+        "ru": "Чистит и сокращает правила Ивы"
+      },
+      "category": "tools",
+      "author": {
+        "name": "Serge Shima",
+        "github": "smixs"
+      },
+      "repository": "https://github.com/smixs/iva-rules-audit",
+      "added": "2026-12-18",
+      "summary": {
+        "en": "Audits owner rules, CORE and skill descriptions: finds duplicates and contradictions, builds a routing table, shows a before/after report. Edits only with the owner's yes, after a backup.",
+        "ru": "Проверяет правила владельца, CORE и описания скиллов: находит дубли и противоречия, строит таблицу маршрутов, показывает отчёт до/после. Правит только с «да» владельца и после копии."
+      },
+      "runs": {
+        "en": "Skills only; nothing starts on the machine.",
+        "ru": "Только навыки; на машине ничего не запускается."
+      },
+      "keys": [],
+      "network": []
     }
   }
 }

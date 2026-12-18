@@ -75,6 +75,15 @@
         "sha": "ed9bacf95d25f706bfc764144910e505f9886670"
       },
       "description": "Keeps short work-status updates in sync with existing tasks and memory without duplicates or inventing later stages."
+    },
+    {
+      "name": "rules-audit",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/smixs/iva-rules-audit",
+        "sha": "1e0e37474bf82d4545a201f59b881df3bb986fc9"
+      },
+      "description": "Audits and shrinks the rule layer of an Iva: owner rules, CORE and skill descriptions, with backup, report and undo."
     }
   ]
 }
